@@ -1,0 +1,3707 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Expression Bank</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f7f7f7; --card:#fff; --text:#111; --sub:#666; --muted:#888;
+  --line:#e3e3e3; --line-dark:#999; --black:#111; --white:#fff;
+}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--bg); color:var(--text);
+}
+.app{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
+.topbar{
+  position:sticky;top:0;z-index:100;background:rgba(247,247,247,.94);
+  backdrop-filter:blur(10px);padding:16px 0 18px;border-bottom:1px solid #e8e8e8;margin-bottom:28px;
+}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  border:1px solid #ddd;background:#fff;color:#555;border-radius:999px;
+  padding:8px 16px;font-size:.92rem;cursor:pointer;white-space:nowrap;
+}
+.tab.active{background:#111;color:#fff;border-color:#111}
+.search{width:100%;border:1px solid #ddd;background:#fff;border-radius:12px;padding:13px 15px;font-size:1rem;outline:none}
+.search:focus{border-color:#888}
+.meta{margin:0 0 24px;color:#888;font-size:.9rem}
+.section{margin-bottom:42px}
+.section-title,.flow-header,.script-title{font-size:.98rem;font-weight:700;color:#333;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;align-items:start}
+.card{
+  position:relative;background:#fff;border:1px solid #e3e3e3;border-radius:12px;
+  padding:16px;min-height:78px;cursor:default;
+}
+.card:hover,.card.touch-open{border-color:#999;z-index:20}
+.expression{font-weight:680;line-height:1.35}
+.topic-label{display:inline-block;margin-top:7px;color:#888;font-size:.78rem}
+.detail{
+  position:absolute;left:0;right:0;top:100%;margin-top:8px;background:#111;color:#fff;
+  border:1px solid #111;border-radius:12px;padding:14px;box-shadow:0 10px 28px rgba(0,0,0,.09);
+  opacity:0;visibility:hidden;transform:translateY(4px);transition:.14s ease;z-index:50;pointer-events:none;
+}
+.card:hover .detail,.card.touch-open .detail{opacity:1;visibility:visible;transform:translateY(0)}
+.meaning{color:#fff;margin-bottom:8px;font-weight:550}
+.example{color:#d6d6d6;line-height:1.5;font-size:.95rem}
+.example-list{margin:8px 0 0;padding-left:18px;color:#d6d6d6}
+.example-list li{margin:6px 0}
+.flow-block,.script-block{margin-top:56px;padding-top:28px;border-top:1px solid #ddd}
+.phase{margin-bottom:34px}
+.phase-title{font-size:.95rem;font-weight:650;color:#555;margin:0 0 12px}
+.script-card{
+  background:#fff;border:1px solid #e3e3e3;border-radius:16px;padding:24px;
+}
+.script-text{font-size:1rem;line-height:1.9;color:#222;white-space:pre-wrap}
+.hl{
+  display:inline;
+  background:#111;color:#fff;border-radius:5px;padding:1px 4px;
+  cursor:pointer;
+}
+.hl:hover{background:#444}
+
+.notice-board{display:flex;flex-direction:column;gap:28px}
+.notice-category-section{background:#fff;border:1px solid #e6e6e6;border-radius:20px;padding:20px}
+.notice-category-header{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #eee}
+.notice-category-title{margin:0;font-size:.96rem;font-weight:760;color:#333;letter-spacing:-.01em}
+.notice-category-count{font-size:.8rem;color:#aaa;font-weight:650;white-space:nowrap}
+.notice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;align-items:start}
+.notice-card{background:#fff;border:1px solid #d9d9d9;border-radius:16px;padding:22px}
+.notice-card.core{border-color:#111}
+.notice-kicker{font-size:.72rem;color:#b7b7b7;margin-bottom:10px;font-weight:650;text-transform:uppercase;letter-spacing:.08em}
+.notice-title{font-size:1.05rem;font-weight:760;margin-bottom:10px;line-height:1.45}
+.notice-summary{color:#555;line-height:1.72;margin-bottom:20px}
+.notice-block{margin-top:22px;padding-top:18px;border-top:1px solid #efefef}
+.notice-block-title{font-size:.86rem;font-weight:760;color:#333;margin-bottom:10px}
+.notice-list{margin:0;padding-left:19px;color:#333;line-height:1.78}
+.notice-list li{margin:8px 0}
+.notice-pill-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px;padding-top:14px;border-top:1px solid #f1f1f1}
+.notice-pill{border:1px solid #e4e4e4;border-radius:999px;padding:4px 9px;font-size:.78rem;color:#777;background:#fafafa}
+.tab-alert{margin-left:auto;background:#111;color:#fff;border-color:#111;font-weight:800;min-width:42px}
+.tab-alert.active{background:#fff;color:#111;border-color:#111}
+.notice-hero{background:#111;color:#fff;border-radius:18px;padding:24px;margin-bottom:20px}
+.notice-hero h1{font-size:1.25rem;margin:0 0 8px}
+.notice-hero p{margin:0;color:#d6d6d6;line-height:1.6}
+
+.empty{text-align:center;color:#777;padding:48px 0}
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;
+  align-items:center;justify-content:center;z-index:500;padding:20px;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  width:min(560px,100%);background:#111;color:#fff;border-radius:18px;padding:22px;
+  box-shadow:0 18px 60px rgba(0,0,0,.25);
+}
+.modal-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:12px}
+.modal-expression{font-size:1.15rem;font-weight:750}
+.modal-meaning{color:#d6d6d6;margin-bottom:14px}
+.close{
+  border:1px solid #555;background:#111;color:#fff;border-radius:999px;
+  width:32px;height:32px;cursor:pointer;font-size:18px;line-height:1;
+}
+.modal ol{margin:0;padding-left:22px;color:#eee}
+.modal li{margin:8px 0;line-height:1.45}
+@media (hover:none){.card{cursor:pointer}.detail{pointer-events:auto}}
+@media (max-width:560px){
+  .app{padding:18px 14px 64px}
+  .grid{grid-template-columns:1fr}
+  .detail{
+    position:static;display:none;opacity:1;visibility:visible;transform:none;box-shadow:none;
+    border:0;border-top:1px solid #333;border-radius:0;margin-top:12px;padding:12px 0 0;
+  }
+  .card:hover .detail{display:none}
+  .card.touch-open .detail{display:block}
+  .script-card{padding:18px}
+  .notice-grid{grid-template-columns:1fr}
+  .tab-alert{margin-left:0}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <nav class="tabs" id="tabs"></nav>
+    <input class="search" id="search" type="search" placeholder="표현, 뜻, 예문 검색" />
+  </header>
+  <p class="meta" id="meta"></p>
+  <main id="content"></main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-top">
+      <div>
+        <div class="modal-expression" id="modalExpression"></div>
+        <div class="modal-meaning" id="modalMeaning"></div>
+      </div>
+      <button class="close" id="modalClose">×</button>
+    </div>
+    <ol id="modalExamples"></ol>
+  </div>
+</div>
+
+<script>
+const expressionBank = [
+  {
+    "id": "party",
+    "label": "party",
+    "sections": [
+      {
+        "title": "파티를 열다 · 가다 · 초대받다",
+        "items": [
+          {
+            "expression": "host a party",
+            "meaning": "파티를 주최하다",
+            "examples": [
+              "I've never hosted a party before.",
+              "My family is not really into hosting parties.",
+              "She hosted a birthday party at her house.",
+              "I want to host a small party for my friends.",
+              "They hosted a graduation party last weekend."
+            ],
+            "patterns": [
+              "hosted a big party",
+              "hosted by",
+              "hosting parties",
+              "host a party",
+              "hosted a party"
+            ]
+          },
+          {
+            "expression": "be invited to a party",
+            "meaning": "파티에 초대받다",
+            "examples": [
+              "I have been invited to quite a few parties over the years.",
+              "I was invited to my best friend's birthday party.",
+              "She invited me to a graduation party.",
+              "I got invited to a Christmas party.",
+              "We were invited to a party at my friend's dorm."
+            ],
+            "patterns": [
+              "have been invited to",
+              "was invited to",
+              "got invited to",
+              "invited me to"
+            ]
+          },
+          {
+            "expression": "attend a party",
+            "meaning": "파티에 참석하다",
+            "examples": [
+              "The first real party I attended was my best friend's birthday party.",
+              "I attended a German party during my exchange program.",
+              "Many students attended the school event.",
+              "I don't attend many parties in Korea.",
+              "It was the most memorable party I attended."
+            ],
+            "patterns": [
+              "party I attended",
+              "attended was",
+              "attending a German party",
+              "attended many"
+            ]
+          },
+          {
+            "expression": "throw a party",
+            "meaning": "파티를 열다",
+            "examples": [
+              "I wish I could throw a party like that someday.",
+              "My friend threw a surprise party for her sister.",
+              "They threw a big party after graduation.",
+              "I want to throw a small home party.",
+              "He threw a party to celebrate his birthday."
+            ],
+            "patterns": [
+              "throw a party",
+              "threw a party"
+            ]
+          },
+          {
+            "expression": "be held at/in ~",
+            "meaning": "~에서 열리다",
+            "examples": [
+              "It was held at a bowling center.",
+              "The event was held at school.",
+              "The party was held in a small restaurant.",
+              "The meeting was held in the dorm lounge.",
+              "The birthday party was held at her house."
+            ],
+            "patterns": [
+              "was held at",
+              "was held in",
+              "held themed events"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "선물 주고받기 · 답례하기",
+        "items": [
+          {
+            "expression": "give someone a gift",
+            "meaning": "누군가에게 선물을 주다",
+            "examples": [
+              "My friends gave me many gifts.",
+              "My best friend gave me a pair of winter gloves.",
+              "I gave her a small birthday gift.",
+              "They gave the guests small gifts.",
+              "He gave me a thoughtful present."
+            ],
+            "patterns": [
+              "gave me many gifts",
+              "gave me a pair",
+              "gave small gifts",
+              "giving presents"
+            ]
+          },
+          {
+            "expression": "receive gifts",
+            "meaning": "선물을 받다",
+            "examples": [
+              "The birthday person usually receives gifts.",
+              "I received a pair of winter gloves.",
+              "She received many birthday presents.",
+              "We received small party favors.",
+              "I was happy to receive such a thoughtful gift."
+            ],
+            "patterns": [
+              "receives gifts",
+              "received"
+            ]
+          },
+          {
+            "expression": "exchange gifts",
+            "meaning": "선물을 교환하다",
+            "examples": [
+              "We exchanged gifts at the Christmas party.",
+              "My friends and I exchanged presents.",
+              "We usually exchange gifts during the holidays.",
+              "Everyone exchanged small gifts at the party.",
+              "We exchanged gifts before dinner."
+            ],
+            "patterns": [
+              "exchanged gifts",
+              "exchange for prizes"
+            ]
+          },
+          {
+            "expression": "open presents",
+            "meaning": "선물을 열어보다",
+            "examples": [
+              "We opened our presents after dinner.",
+              "The kids opened their Christmas gifts together.",
+              "I opened my birthday presents in front of my friends.",
+              "Everyone was excited to open their presents.",
+              "We took photos while opening presents."
+            ],
+            "patterns": [
+              "open presents",
+              "opened our presents",
+              "opening presents"
+            ]
+          },
+          {
+            "expression": "unwrap presents",
+            "meaning": "선물 포장을 뜯다",
+            "examples": [
+              "Everyone was excited to unwrap their Christmas gifts.",
+              "I couldn't wait to unwrap my presents.",
+              "The children unwrapped their gifts after dinner.",
+              "We sat in a circle and unwrapped presents.",
+              "She carefully unwrapped the gift from her friend."
+            ],
+            "patterns": [
+              "unwrap presents",
+              "unwrapped",
+              "unwrap their"
+            ]
+          },
+          {
+            "expression": "thank someone for coming",
+            "meaning": "와줘서 고맙다고 하다",
+            "examples": [
+              "The birthday child gave small gifts as a way of saying thank you for coming.",
+              "The host thanked everyone for coming.",
+              "She gave us party favors to thank us for coming.",
+              "I thanked my friends for coming to my party.",
+              "It was a sweet way to thank the guests for coming."
+            ],
+            "patterns": [
+              "thank you for coming",
+              "thanked everyone for coming"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "파티 활동",
+        "items": [
+          {
+            "expression": "go swimming",
+            "meaning": "수영하다",
+            "examples": [
+              "We spent most of the day swimming.",
+              "We went swimming at the pool party.",
+              "The kids went swimming before dinner.",
+              "Everyone enjoyed swimming in the pool.",
+              "We spent hours swimming together."
+            ],
+            "patterns": [
+              "swimming",
+              "went swimming"
+            ]
+          },
+          {
+            "expression": "have dinner",
+            "meaning": "저녁을 먹다",
+            "examples": [
+              "We had a nice dinner together.",
+              "We spent the day swimming and having a nice dinner.",
+              "After playing games, we had dinner.",
+              "We had dinner before opening presents.",
+              "Everyone sat down and had dinner together."
+            ],
+            "patterns": [
+              "having a nice dinner",
+              "had a nice dinner",
+              "have dinner"
+            ]
+          },
+          {
+            "expression": "hit a piñata",
+            "meaning": "피냐타를 치다",
+            "examples": [
+              "We took turns hitting it until it broke open.",
+              "We took turns hitting the piñata.",
+              "The kids hit the piñata with a stick.",
+              "Everyone cheered while we were hitting the piñata.",
+              "After hitting the piñata, candies fell out."
+            ],
+            "patterns": [
+              "took turns hitting",
+              "hitting it",
+              "hit the piñata"
+            ]
+          },
+          {
+            "expression": "play games",
+            "meaning": "게임을 하다",
+            "examples": [
+              "We could play various games and collect tickets.",
+              "We played arcade games at the bowling center.",
+              "The guests played games together.",
+              "We played a few games before dinner.",
+              "Everyone had fun playing games."
+            ],
+            "patterns": [
+              "play various games",
+              "play lots of games",
+              "played games",
+              "arcade games"
+            ]
+          },
+          {
+            "expression": "drink wine",
+            "meaning": "와인을 마시다",
+            "examples": [
+              "We drank some wine and exchanged gifts.",
+              "We drank wine while watching Netflix.",
+              "My friends and I drank a little wine at the party.",
+              "We drank some wine after dinner.",
+              "They served wine at the gathering."
+            ],
+            "patterns": [
+              "drank some wine",
+              "drank wine"
+            ]
+          },
+          {
+            "expression": "make cookies",
+            "meaning": "쿠키를 만들다",
+            "examples": [
+              "We baked cookies together.",
+              "We made cookies at the Christmas party.",
+              "My friends and I made cookies before watching Netflix.",
+              "We spent the afternoon making cookies.",
+              "Making cookies was one of the best parts of the party."
+            ],
+            "patterns": [
+              "baked cookies",
+              "made cookies",
+              "making cookies"
+            ]
+          },
+          {
+            "expression": "take photos",
+            "meaning": "사진을 찍다",
+            "examples": [
+              "We took photos at the Christmas party.",
+              "We took lots of photos together.",
+              "Everyone took photos before leaving.",
+              "We took group photos after dinner.",
+              "I took photos to remember the day."
+            ],
+            "patterns": [
+              "took photos",
+              "take photos"
+            ]
+          },
+          {
+            "expression": "watch Netflix",
+            "meaning": "넷플릭스를 보다",
+            "examples": [
+              "We watched Netflix after baking cookies.",
+              "We watched Netflix and drank some wine.",
+              "My friends and I watched Netflix together.",
+              "We spent the evening watching Netflix.",
+              "Watching Netflix made the gathering feel cozy."
+            ],
+            "patterns": [
+              "watched Netflix",
+              "watching Netflix"
+            ]
+          },
+          {
+            "expression": "play table tennis",
+            "meaning": "탁구를 치다",
+            "examples": [
+              "We played table tennis at the German party.",
+              "We drank beer, played table tennis, and talked with people.",
+              "Some people played table tennis outside.",
+              "I played table tennis with my dorm friends.",
+              "Playing table tennis helped me talk to new people."
+            ],
+            "patterns": [
+              "played table tennis",
+              "play table tennis"
+            ]
+          },
+          {
+            "expression": "talk with people",
+            "meaning": "사람들과 이야기하다",
+            "examples": [
+              "We talked with lots of people.",
+              "I talked with many new people at the party.",
+              "It was a good chance to talk with people from different countries.",
+              "I felt nervous at first, but I talked with people little by little.",
+              "Talking with people made the party more enjoyable."
+            ],
+            "patterns": [
+              "talked with lots of people",
+              "talked with people"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "친한 관계 표현",
+        "items": [
+          {
+            "expression": "become close to someone",
+            "meaning": "누군가와 친해지다",
+            "examples": [
+              "I became close to some friends in my dormitory.",
+              "I got really close to my dormitory friends.",
+              "We became close after spending time together.",
+              "I became close to her during my exchange program.",
+              "It was easy to become close to people at the dorm."
+            ],
+            "patterns": [
+              "became close to",
+              "got really close to",
+              "get close to"
+            ]
+          },
+          {
+            "expression": "make great memories",
+            "meaning": "좋은 추억을 만들다",
+            "examples": [
+              "They gave me the chance to make great memories.",
+              "I made a lot of great memories that day.",
+              "We made great memories together.",
+              "The party helped me make unforgettable memories.",
+              "I still cherish the memories we made."
+            ],
+            "patterns": [
+              "make great memories",
+              "made a lot of great memories"
+            ]
+          },
+          {
+            "expression": "spend time with someone",
+            "meaning": "누군가와 시간을 보내다",
+            "examples": [
+              "I spent time with people I cared about.",
+              "I spent a lot of time with my friends.",
+              "We spent the whole day together.",
+              "The event gave me time to spend with my friends.",
+              "I enjoyed spending time with them."
+            ],
+            "patterns": [
+              "spent most of the day",
+              "spent time with",
+              "spend time with"
+            ]
+          }
+        ]
+      },
+
+      {
+        "title": "브라이덜 샤워 · 결혼 축하",
+        "items": [
+          {
+            "expression": "throw a bridal shower",
+            "meaning": "브라이덜 샤워를 열다",
+            "examples": [
+              "We threw a bridal shower for my friend before her wedding.",
+              "My university friends and I threw a bridal shower for her.",
+              "It was the first bridal shower I had ever planned.",
+              "We threw a small bridal shower in a hotel room.",
+              "The bridal shower was a surprise, so she had no idea."
+            ],
+            "patterns": [
+              "threw a bridal shower",
+              "bridal shower",
+              "planned a bridal shower"
+            ]
+          },
+          {
+            "expression": "pull off a surprise",
+            "meaning": "깜짝 이벤트를 성공시키다",
+            "examples": [
+              "Luckily, we pulled off the surprise perfectly.",
+              "It was hard to keep it a secret, but we pulled it off.",
+              "We lied that we were all on vacation to pull off the surprise.",
+              "Everyone helped, so we were able to pull off the party.",
+              "When she walked in, I knew we had pulled it off."
+            ],
+            "patterns": [
+              "pulled off the surprise",
+              "pull off the surprise",
+              "pulled it off",
+              "pull off the party"
+            ]
+          },
+          {
+            "expression": "keep it a secret from someone",
+            "meaning": "누군가에게 비밀로 하다",
+            "examples": [
+              "We kept it a secret from her for weeks.",
+              "It was difficult to keep it a secret from her.",
+              "Everyone pretended to be busy to keep it a secret.",
+              "We kept the party a secret until the last minute.",
+              "She was shocked because we had kept it a secret so well."
+            ],
+            "patterns": [
+              "kept it a secret",
+              "keep it a secret",
+              "kept the party a secret"
+            ]
+          },
+          {
+            "expression": "pretend to be on vacation",
+            "meaning": "휴가 간 척하다",
+            "examples": [
+              "We pretended to be on vacation so she wouldn't suspect anything.",
+              "Everyone pretended to have other plans that day.",
+              "We pretended that we were all away on vacation.",
+              "It was funny because we had to pretend for a long time.",
+              "She believed us when we pretended to be busy."
+            ],
+            "patterns": [
+              "pretended to be on vacation",
+              "pretended to have other plans",
+              "pretended that we were all away",
+              "pretended to be busy"
+            ]
+          },
+          {
+            "expression": "order someone's favorite food",
+            "meaning": "누군가가 좋아하는 음식을 주문하다",
+            "examples": [
+              "We ordered her favorite food for the party.",
+              "Since it was her special day, we ordered all her favorite food.",
+              "We decorated the room and ordered her favorite food.",
+              "The food made the party feel more personal.",
+              "She was touched that we remembered her favorite food."
+            ],
+            "patterns": [
+              "ordered her favorite food",
+              "order her favorite food",
+              "favorite food"
+            ]
+          },
+          {
+            "expression": "put someone in the spotlight",
+            "meaning": "누군가를 주인공으로 만들어주다",
+            "examples": [
+              "We gave her a white dress to put her in the spotlight.",
+              "The whole party was designed to put her in the spotlight.",
+              "She looked shy at first, but she enjoyed being in the spotlight.",
+              "We wanted to put her in the spotlight because she was the bride-to-be.",
+              "The white dress made her feel like the main character."
+            ],
+            "patterns": [
+              "put her in the spotlight",
+              "in the spotlight",
+              "main character",
+              "bride-to-be"
+            ]
+          },
+          {
+            "expression": "call someone's fiancé",
+            "meaning": "누군가의 약혼자에게 전화하다",
+            "examples": [
+              "During the party, we called her fiancé.",
+              "We called her fiancé and asked him to say a few words.",
+              "Calling her fiancé made the party even more emotional.",
+              "Her fiancé joined us on the phone for a short time.",
+              "She looked so happy when we called her fiancé."
+            ],
+            "patterns": [
+              "called her fiancé",
+              "call her fiancé",
+              "fiancé joined us"
+            ]
+          },
+          {
+            "expression": "talk about marriage",
+            "meaning": "결혼에 대해 이야기하다",
+            "examples": [
+              "We talked a lot about marriage that night.",
+              "We asked her why she decided to get married.",
+              "We talked about how much she loved her fiancé.",
+              "The conversation naturally turned to marriage.",
+              "We also talked about when the rest of us might get married."
+            ],
+            "patterns": [
+              "talked a lot about marriage",
+              "why she decided to get married",
+              "how much she loved her fiancé",
+              "turned to marriage",
+              "might get married"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "오랜 친구 · 재회 · 추억",
+        "items": [
+          {
+            "expression": "have known each other for years",
+            "meaning": "오랫동안 알고 지내다",
+            "examples": [
+              "We've known each other for about ten years.",
+              "My friends and I have known each other since university.",
+              "Because we have known each other for years, we feel like family.",
+              "We've known each other for so long that we can talk about anything.",
+              "They are friends I've known for almost ten years."
+            ],
+            "patterns": [
+              "known each other for about ten years",
+              "known each other since university",
+              "known each other for years",
+              "known for almost ten years"
+            ]
+          },
+          {
+            "expression": "be the first one to get married",
+            "meaning": "가장 먼저 결혼하다",
+            "examples": [
+              "She was the first one in our group to get married.",
+              "Since she was the first one to get married, it felt like a big change.",
+              "She was the first friend from university to get married.",
+              "Her wedding made us realize we were becoming adults.",
+              "It felt strange because she was the first of us to start married life."
+            ],
+            "patterns": [
+              "first one in our group to get married",
+              "first one to get married",
+              "first friend from university to get married",
+              "first of us"
+            ]
+          },
+          {
+            "expression": "have mixed feelings",
+            "meaning": "복잡한 감정이 들다",
+            "examples": [
+              "I had mixed feelings when I saw her in the white dress.",
+              "I was happy for her, but I also had mixed feelings.",
+              "It was a happy moment, but I had mixed feelings at the same time.",
+              "I had mixed feelings because our friendship was entering a new chapter.",
+              "The party felt bittersweet, so I had mixed feelings."
+            ],
+            "patterns": [
+              "had mixed feelings",
+              "mixed feelings",
+              "bittersweet"
+            ]
+          },
+          {
+            "expression": "be happy for someone",
+            "meaning": "누군가를 진심으로 축하하고 기뻐하다",
+            "examples": [
+              "I was really happy for her.",
+              "We were all so happy for her because she looked truly loved.",
+              "I felt happy for her, but also a little sad.",
+              "Everyone was happy for the bride-to-be.",
+              "I was happy for her because she had found someone she loved."
+            ],
+            "patterns": [
+              "happy for her",
+              "happy for the bride-to-be"
+            ]
+          },
+          {
+            "expression": "feel like a new chapter is beginning",
+            "meaning": "새로운 인생 단계가 시작되는 것처럼 느끼다",
+            "examples": [
+              "It felt like a new chapter of our lives was beginning.",
+              "Her marriage made me feel like we were entering a new chapter.",
+              "I felt like our friendship was moving into a new chapter.",
+              "It was exciting, but it also felt like the end of one chapter.",
+              "That moment made me realize a new chapter had begun."
+            ],
+            "patterns": [
+              "new chapter of our lives",
+              "entering a new chapter",
+              "moving into a new chapter",
+              "end of one chapter",
+              "new chapter had begun"
+            ]
+          },
+          {
+            "expression": "bring back memories",
+            "meaning": "추억을 떠올리게 하다",
+            "examples": [
+              "Seeing my old friends brought back so many memories.",
+              "The party brought back memories of our university days.",
+              "It brought back memories of when we were students.",
+              "Meeting them again brought back a lot of old memories.",
+              "The whole night reminded me of my early twenties."
+            ],
+            "patterns": [
+              "brought back so many memories",
+              "brought back memories",
+              "reminded me of my early twenties",
+              "university days"
+            ]
+          },
+          {
+            "expression": "remind someone of ~",
+            "meaning": "~을 떠올리게 하다",
+            "examples": [
+              "Seeing my old friends reminded me of my university days.",
+              "The reunion reminded me of the good old days.",
+              "The campus reminded me of when I was a student.",
+              "Looking at those photos reminded me of my early twenties.",
+              "The gathering reminded me of many happy memories."
+            ],
+            "patterns": [
+              "reminded me of",
+              "remind me of",
+              "reminded me of my university days"
+            ]
+          },
+          {
+            "expression": "keep in touch",
+            "meaning": "연락하고 지내다",
+            "examples": [
+              "We promised to keep in touch after the party.",
+              "Even though we had not been in touch, it was nice to see them again.",
+              "I told them, 'Let's keep in touch.'",
+              "It made me want to keep in touch with my old friends.",
+              "We were busy with work, so it was hard to keep in touch."
+            ],
+            "patterns": [
+              "keep in touch",
+              "not been in touch",
+              "Let's keep in touch"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "사람과의 상호작용",
+        "items": [
+          {
+            "expression": "flirt with someone",
+            "meaning": "누군가에게 작업 걸다",
+            "examples": [
+              "One guy kept flirting with me.",
+              "He was flirting with me even though I felt uncomfortable.",
+              "A stranger started flirting with me at the party.",
+              "I didn't like the way he was flirting with me.",
+              "She felt awkward because someone kept flirting with her."
+            ],
+            "patterns": [
+              "flirting with me",
+              "flirt with"
+            ]
+          },
+          {
+            "expression": "follow someone around",
+            "meaning": "누군가를 계속 따라다니다",
+            "examples": [
+              "He kept following me around.",
+              "The guy followed me around even though I tried to avoid him.",
+              "I felt uncomfortable because he was following me around.",
+              "No one should follow someone around at a party.",
+              "She left early because he kept following her around."
+            ],
+            "patterns": [
+              "following me around",
+              "kept following"
+            ]
+          },
+          {
+            "expression": "try to avoid someone",
+            "meaning": "누군가를 피하려고 하다",
+            "examples": [
+              "I tried to avoid him.",
+              "I tried to avoid the guy who was following me.",
+              "She avoided him because he made her uncomfortable.",
+              "I kept moving around to avoid him.",
+              "It was hard to avoid him at the small party."
+            ],
+            "patterns": [
+              "tried to avoid him",
+              "avoid him"
+            ]
+          },
+          {
+            "expression": "feel uncomfortable",
+            "meaning": "불편함을 느끼다",
+            "examples": [
+              "It made me feel uncomfortable.",
+              "I felt uncomfortable and left the party early.",
+              "His behavior made everyone feel uncomfortable.",
+              "I started to feel uncomfortable after a while.",
+              "She felt uncomfortable because he kept following her."
+            ],
+            "patterns": [
+              "feel uncomfortable",
+              "felt uncomfortable",
+              "made me feel uncomfortable"
+            ]
+          },
+          {
+            "expression": "leave early",
+            "meaning": "일찍 떠나다",
+            "examples": [
+              "I eventually left the party early.",
+              "She left early because she felt uncomfortable.",
+              "I didn't want to leave early, but I had to.",
+              "We left early because the event was almost over.",
+              "He left the party early without saying much."
+            ],
+            "patterns": [
+              "left the party early",
+              "leave early"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "후기 · 감상 표현",
+        "items": [
+          {
+            "expression": "It was a lot of fun.",
+            "meaning": "정말 재미있었다.",
+            "examples": [
+              "It was a lot of fun.",
+              "The whole event was a lot of fun.",
+              "Spending time with my friends was a lot of fun.",
+              "It was a lot of fun because everything felt new.",
+              "Even though it was simple, it was a lot of fun."
+            ],
+            "patterns": [
+              "It was a lot of fun"
+            ]
+          },
+          {
+            "expression": "have a great time",
+            "meaning": "즐거운 시간을 보내다",
+            "examples": [
+              "I had a great time.",
+              "We had a great time at the bowling center.",
+              "I had a great time with my university friends.",
+              "Everyone seemed to have a great time.",
+              "Despite the awkward ending, I had a great time."
+            ],
+            "patterns": [
+              "had a great time",
+              "have a great time"
+            ]
+          },
+          {
+            "expression": "feel new and exciting",
+            "meaning": "새롭고 신나게 느껴지다",
+            "examples": [
+              "Everything felt new and exciting.",
+              "The whole experience felt new and exciting.",
+              "Attending a German party felt new and exciting.",
+              "It felt new and exciting because I had never done it before.",
+              "Living abroad made even small events feel new and exciting."
+            ],
+            "patterns": [
+              "felt new and exciting"
+            ]
+          },
+          {
+            "expression": "It was such a magical night.",
+            "meaning": "정말 마법 같은 밤이었다.",
+            "examples": [
+              "It was such a magical night that I still remember it vividly.",
+              "It was such a magical night with my friends.",
+              "The lights, music, and people made it such a magical night.",
+              "It felt like such a magical night.",
+              "Looking back, it was such a magical night."
+            ],
+            "patterns": [
+              "such a magical night"
+            ]
+          },
+          {
+            "expression": "It didn't end well, but still, it was a great party.",
+            "meaning": "좋게 끝나진 않았지만 그래도 좋은 파티였다.",
+            "examples": [
+              "It didn't end well, but still, it was a great party.",
+              "The night didn't end well, but I still enjoyed most of it.",
+              "It didn't end well, but it was still a great experience.",
+              "Despite the ending, it was a great party.",
+              "Even though it ended badly, I remember it as a unique experience."
+            ],
+            "patterns": [
+              "did not end very well",
+              "didn't end well",
+              "still enjoyed most"
+            ]
+          },
+          {
+            "expression": "I wished it would never end.",
+            "meaning": "끝나지 않았으면 좋겠다고 생각했다.",
+            "examples": [
+              "I wished the party would never end.",
+              "I wished the night would never end.",
+              "I was having so much fun that I wished it would never end.",
+              "The event was so special that I wished it would never end.",
+              "I wished that moment would last forever."
+            ],
+            "patterns": [
+              "wished the party would never end",
+              "wish it would never end"
+            ]
+          },
+          {
+            "expression": "remember it as a unique experience",
+            "meaning": "독특한 경험으로 기억하다",
+            "examples": [
+              "I remember it as a unique experience during my time in Germany.",
+              "I still remember it as a unique experience.",
+              "Looking back, I remember the party as a unique experience.",
+              "I remember that day as a meaningful experience.",
+              "I remember it as one of the most unusual events I attended."
+            ],
+            "patterns": [
+              "remember it as a unique experience"
+            ]
+          },
+          {
+            "expression": "each one was special in its own way",
+            "meaning": "각각 나름대로 특별했다.",
+            "examples": [
+              "Each one was special in its own way.",
+              "Every event was special in its own way.",
+              "Although the parties were different, each one was special in its own way.",
+              "Each memory is special in its own way.",
+              "Each experience felt special in its own way."
+            ],
+            "patterns": [
+              "special in its own way"
+            ]
+          }
+        ]
+      }
+    ],
+    "phases": [
+      {
+        "title": "파티 전",
+        "items": [
+          {
+            "expression": "prepare a gift",
+            "meaning": "선물을 준비하다",
+            "examples": [
+              "I prepared a gift for my bestie's birthday party.",
+              "I prepared a small gift before going to the party.",
+              "She prepared a gift for the host.",
+              "We prepared gifts for everyone.",
+              "I always prepare a gift when I attend a birthday party."
+            ],
+            "patterns": [
+              "prepare a gift",
+              "prepared a gift"
+            ]
+          },
+          {
+            "expression": "fill the room with balloons",
+            "meaning": "방을 풍선으로 가득 채우다",
+            "examples": [
+              "We filled the room with balloons before everyone arrived.",
+              "The room was filled with balloons.",
+              "They filled the room with balloons for the surprise party.",
+              "I helped fill the room with balloons.",
+              "The balloons made the room feel festive."
+            ],
+            "patterns": [
+              "filled the room with balloons",
+              "fill the room with balloons"
+            ]
+          },
+          {
+            "expression": "plan a surprise party for someone",
+            "meaning": "누군가를 위해 깜짝 파티를 계획하다",
+            "examples": [
+              "We planned a surprise party for my friend.",
+              "I helped plan a surprise party for my sister.",
+              "They planned a surprise party for their teacher.",
+              "It was hard to plan a surprise party without her noticing.",
+              "We secretly planned a surprise party for him."
+            ],
+            "patterns": [
+              "planned a surprise party",
+              "plan a surprise party"
+            ]
+          },
+          {
+            "expression": "decorate the room",
+            "meaning": "방을 꾸미다",
+            "examples": [
+              "We decorated the room for the birthday party.",
+              "My mom helped me decorate the room.",
+              "The room was decorated with balloons and lights.",
+              "We spent an hour decorating the room.",
+              "Decorating the room made the party feel special."
+            ],
+            "patterns": [
+              "decorate the room",
+              "decorated the room"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "파티 중",
+        "items": [
+
+          {
+            "expression": "turn on the music",
+            "meaning": "음악을 틀다",
+            "examples": [
+              "When she arrived, we turned on the music.",
+              "We turned on the music as soon as she entered the room.",
+              "The music made the surprise feel more exciting.",
+              "Everyone started dancing after we turned on the music.",
+              "Turning on the music was the signal for the surprise."
+            ],
+            "patterns": [
+              "turned on the music",
+              "turn on the music",
+              "music was the signal"
+            ]
+          },
+          {
+            "expression": "burst into cheers",
+            "meaning": "환호성을 터뜨리다",
+            "examples": [
+              "When she opened the door, we burst into cheers.",
+              "Everyone burst into cheers and started clapping.",
+              "She looked shocked when we burst into cheers.",
+              "We burst into cheers as soon as she walked in.",
+              "The room was filled with cheers and laughter."
+            ],
+            "patterns": [
+              "burst into cheers",
+              "filled with cheers and laughter"
+            ]
+          },
+          {
+            "expression": "drink beer",
+            "meaning": "맥주를 마시다",
+            "examples": [
+              "We drank beer at the German party.",
+              "They drank beer and played table tennis.",
+              "Some people drank beer while talking outside.",
+              "I drank a little beer with my dorm friends.",
+              "Drinking beer was common at that German party."
+            ],
+            "patterns": [
+              "drank beer",
+              "drink beer"
+            ]
+          },
+          {
+            "expression": "collect tickets",
+            "meaning": "티켓을 모으다",
+            "examples": [
+              "We could play various games and collect tickets.",
+              "I collected tickets from arcade games.",
+              "The kids collected tickets to exchange for prizes.",
+              "We tried to collect as many tickets as possible.",
+              "After collecting tickets, we chose small prizes."
+            ],
+            "patterns": [
+              "collect tickets",
+              "collected tickets"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "파티 후",
+        "items": [
+          {
+            "expression": "look back on the experience",
+            "meaning": "그 경험을 돌아보다",
+            "examples": [
+              "Looking back, it was a meaningful experience.",
+              "When I look back on the experience, I mostly remember the good parts.",
+              "I often look back on that day with a smile.",
+              "Looking back on it, I learned a lot.",
+              "I like to look back on those memories."
+            ],
+            "patterns": [
+              "Looking back"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+{
+    "id": "travel",
+    "label": "travel",
+    "sections": [
+        {
+            "title": "여행 경험 시작하기",
+            "items": [
+                {
+                    "expression": "have been on quite a lot of trips",
+                    "meaning": "꽤 많은 여행을 다녀왔다",
+                    "examples": [
+                        "So I've been on quite a lot of trips recently, especially when I was an exchange student in Germany."
+                    ],
+                    "patterns": [
+                        "been on quite a lot of trips",
+                        "quite a lot of trips"
+                    ]
+                },
+                {
+                    "expression": "to start from the beginning",
+                    "meaning": "처음부터 말하자면",
+                    "examples": [
+                        "To start from the beginning, my first travel experience was actually when I lived in Canada for two years."
+                    ],
+                    "patterns": [
+                        "To start from the beginning"
+                    ]
+                },
+                {
+                    "expression": "I wouldn't exactly call it ~",
+                    "meaning": "정확히 ~라고 부르긴 어렵다",
+                    "examples": [
+                        "I wouldn't exactly call it a trip because I was living there."
+                    ],
+                    "patterns": [
+                        "wouldn't exactly call it"
+                    ]
+                },
+                {
+                    "expression": "spend about two weeks in ~",
+                    "meaning": "~에서 약 2주를 보내다",
+                    "examples": [
+                        "I spent about two weeks in New York when I was living in Canada."
+                    ],
+                    "patterns": [
+                        "spent about two weeks in"
+                    ]
+                },
+                {
+                    "expression": "that's pretty much all I remember",
+                    "meaning": "기억나는 건 거의 그게 전부다",
+                    "examples": [
+                        "That's pretty much all I remember."
+                    ],
+                    "patterns": [
+                        "That's pretty much all I remember"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "휴식 여행 · 리프레시",
+            "items": [
+                {
+                    "expression": "be stressed about ~",
+                    "meaning": "~ 때문에 스트레스를 받다",
+                    "examples": [
+                        "I was really stressed about school."
+                    ],
+                    "patterns": [
+                        "stressed about school",
+                        "stressed about"
+                    ]
+                },
+                {
+                    "expression": "take a break from ~",
+                    "meaning": "~에서 잠시 벗어나 쉬다",
+                    "examples": [
+                        "My parents wanted me to relax and take a break from studying."
+                    ],
+                    "patterns": [
+                        "take a break from studying",
+                        "take a break from"
+                    ]
+                },
+                {
+                    "expression": "there wasn't really much to do",
+                    "meaning": "딱히 할 게 많지는 않았다",
+                    "examples": [
+                        "There wasn't really much to do, but I think that's what made it such a good place to unwind and recharge."
+                    ],
+                    "patterns": [
+                        "There wasn't really much to do"
+                    ]
+                },
+                {
+                    "expression": "unwind and recharge",
+                    "meaning": "긴장을 풀고 재충전하다",
+                    "examples": [
+                        "It was such a good place to unwind and recharge."
+                    ],
+                    "patterns": [
+                        "unwind and recharge"
+                    ]
+                },
+                {
+                    "expression": "spend time at the beach",
+                    "meaning": "해변에서 시간을 보내다",
+                    "examples": [
+                        "We ate a lot of good food, spent time at the beach, and mostly just relaxed at the hotel."
+                    ],
+                    "patterns": [
+                        "spent time at the beach"
+                    ]
+                },
+                {
+                    "expression": "relax at the hotel",
+                    "meaning": "호텔에서 쉬다",
+                    "examples": [
+                        "We mostly just relaxed at the hotel."
+                    ],
+                    "patterns": [
+                        "relaxed at the hotel"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "친구와 여행 · 현지 안내",
+            "items": [
+                {
+                    "expression": "end up ~ing",
+                    "meaning": "결국 ~하게 되다",
+                    "examples": [
+                        "We all got accepted into universities in Seoul, so we ended up meeting again there."
+                    ],
+                    "patterns": [
+                        "ended up meeting again",
+                        "ended up buying"
+                    ]
+                },
+                {
+                    "expression": "for some context",
+                    "meaning": "배경 설명을 하자면",
+                    "examples": [
+                        "For some context, I'm originally from Gwangju."
+                    ],
+                    "patterns": [
+                        "For some context"
+                    ]
+                },
+                {
+                    "expression": "spend a lot of time together",
+                    "meaning": "함께 많은 시간을 보내다",
+                    "examples": [
+                        "We spent a lot of time together after moving there."
+                    ],
+                    "patterns": [
+                        "spent a lot of time together"
+                    ]
+                },
+                {
+                    "expression": "show someone around",
+                    "meaning": "누군가에게 동네/도시를 구경시켜 주다",
+                    "examples": [
+                        "I had a friend there who showed me around."
+                    ],
+                    "patterns": [
+                        "showed me around"
+                    ]
+                },
+                {
+                    "expression": "know exactly what someone likes",
+                    "meaning": "누군가의 취향을 정확히 알다",
+                    "examples": [
+                        "My friend knew exactly what I liked and took me to places that matched my interests."
+                    ],
+                    "patterns": [
+                        "knew exactly what I liked"
+                    ]
+                },
+                {
+                    "expression": "match someone's interests",
+                    "meaning": "누군가의 관심사/취향에 맞다",
+                    "examples": [
+                        "My friend took me to places that matched my interests."
+                    ],
+                    "patterns": [
+                        "matched my interests"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "도시 · 분위기 · 디자인 묘사",
+            "items": [
+                {
+                    "expression": "the whole city looked like ~",
+                    "meaning": "도시 전체가 ~처럼 보였다",
+                    "examples": [
+                        "The whole city looked like Hogwarts to me."
+                    ],
+                    "patterns": [
+                        "The whole city looked like Hogwarts",
+                        "whole city looked like"
+                    ]
+                },
+                {
+                    "expression": "love the architecture and the atmosphere",
+                    "meaning": "건축과 분위기가 마음에 들다",
+                    "examples": [
+                        "I absolutely loved the architecture and the atmosphere."
+                    ],
+                    "patterns": [
+                        "loved the architecture and the atmosphere"
+                    ]
+                },
+                {
+                    "expression": "feel incredibly well-designed",
+                    "meaning": "정말 잘 디자인된 느낌이다",
+                    "examples": [
+                        "Denmark felt incredibly well-designed."
+                    ],
+                    "patterns": [
+                        "felt incredibly well-designed"
+                    ]
+                },
+                {
+                    "expression": "have a consistent visual style",
+                    "meaning": "일관된 시각적 스타일이 있다",
+                    "examples": [
+                        "I felt like the whole city had a really consistent visual style."
+                    ],
+                    "patterns": [
+                        "consistent visual style"
+                    ]
+                },
+                {
+                    "expression": "clear and easy to notice",
+                    "meaning": "명확하고 눈에 잘 띄는",
+                    "examples": [
+                        "The signs were clear and easy to notice."
+                    ],
+                    "patterns": [
+                        "clear and easy to notice"
+                    ]
+                },
+                {
+                    "expression": "thoughtfully coordinated",
+                    "meaning": "신중하게 조율된",
+                    "examples": [
+                        "The colors throughout the city seemed very thoughtfully coordinated."
+                    ],
+                    "patterns": [
+                        "thoughtfully coordinated"
+                    ]
+                },
+                {
+                    "expression": "look like something out of a fairy tale",
+                    "meaning": "동화에서 나온 것처럼 보이다",
+                    "examples": [
+                        "The buildings looked like something out of a fairy tale."
+                    ],
+                    "patterns": [
+                        "looked like something out of a fairy tale",
+                        "something out of a fairy tale"
+                    ]
+                },
+                {
+                    "expression": "visually impressive",
+                    "meaning": "시각적으로 인상적인",
+                    "examples": [
+                        "Visually, it was such an impressive experience."
+                    ],
+                    "patterns": [
+                        "Visually, it was such an impressive experience",
+                        "visually"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "전망 · 장소에서 느낀 감정",
+            "items": [
+                {
+                    "expression": "go up ~",
+                    "meaning": "~에 올라가다",
+                    "examples": [
+                        "I also went up Calton Hill."
+                    ],
+                    "patterns": [
+                        "went up Calton Hill"
+                    ]
+                },
+                {
+                    "expression": "from the top",
+                    "meaning": "꼭대기에서 보면",
+                    "examples": [
+                        "From the top you can see the whole city."
+                    ],
+                    "patterns": [
+                        "From the top"
+                    ]
+                },
+                {
+                    "expression": "the view was so beautiful",
+                    "meaning": "전망이 정말 아름다웠다",
+                    "examples": [
+                        "The view was so beautiful."
+                    ],
+                    "patterns": [
+                        "The view was so beautiful"
+                    ]
+                },
+                {
+                    "expression": "fall in love",
+                    "meaning": "사랑에 빠지다 / 푹 빠지다",
+                    "examples": [
+                        "If I brought someone there, they'd probably fall in love."
+                    ],
+                    "patterns": [
+                        "fall in love"
+                    ]
+                },
+                {
+                    "expression": "feel really romantic",
+                    "meaning": "정말 로맨틱하게 느껴지다",
+                    "examples": [
+                        "I don't know why, but it just felt really romantic."
+                    ],
+                    "patterns": [
+                        "felt really romantic"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "숙소 · 추천 · 운 좋은 경험",
+            "items": [
+                {
+                    "expression": "stay at an Airbnb",
+                    "meaning": "에어비앤비에 묵다",
+                    "examples": [
+                        "My friend and I stayed at an Airbnb."
+                    ],
+                    "patterns": [
+                        "stayed at an Airbnb"
+                    ]
+                },
+                {
+                    "expression": "rent a room",
+                    "meaning": "방을 빌리다",
+                    "examples": [
+                        "We only rented a room."
+                    ],
+                    "patterns": [
+                        "rented a room"
+                    ]
+                },
+                {
+                    "expression": "let us use the whole house",
+                    "meaning": "집 전체를 쓰게 해주다",
+                    "examples": [
+                        "She basically let us use the whole house because she was away on a trip herself."
+                    ],
+                    "patterns": [
+                        "let us use the whole house"
+                    ]
+                },
+                {
+                    "expression": "recommend places to visit",
+                    "meaning": "가볼 만한 곳을 추천하다",
+                    "examples": [
+                        "She recommended a lot of great restaurants and places to visit in Edinburgh."
+                    ],
+                    "patterns": [
+                        "recommended a lot of great restaurants and places to visit",
+                        "places to visit"
+                    ]
+                },
+                {
+                    "expression": "happen to ~",
+                    "meaning": "마침 ~하게 되다",
+                    "examples": [
+                        "We happened to visit right after the festival season ended."
+                    ],
+                    "patterns": [
+                        "happened to visit",
+                        "happened to be"
+                    ]
+                },
+                {
+                    "expression": "work out perfectly",
+                    "meaning": "일이 완벽하게 잘 풀리다",
+                    "examples": [
+                        "Everything just seemed to work out perfectly for us."
+                    ],
+                    "patterns": [
+                        "work out perfectly"
+                    ]
+                },
+                {
+                    "expression": "remember the trip so fondly",
+                    "meaning": "그 여행을 좋은 기억으로 간직하다",
+                    "examples": [
+                        "That's probably one of the reasons why I remember the trip so fondly."
+                    ],
+                    "patterns": [
+                        "remember the trip so fondly"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "음식 · 쇼핑 · 취향",
+            "items": [
+                {
+                    "expression": "eat a lot of good food",
+                    "meaning": "맛있는 음식을 많이 먹다",
+                    "examples": [
+                        "I think I just ate a lot of good food."
+                    ],
+                    "patterns": [
+                        "ate a lot of good food"
+                    ]
+                },
+                {
+                    "expression": "not particularly memorable",
+                    "meaning": "특별히 기억에 남지는 않는",
+                    "examples": [
+                        "The food wasn't bad, but it wasn't particularly memorable either."
+                    ],
+                    "patterns": [
+                        "wasn't particularly memorable"
+                    ]
+                },
+                {
+                    "expression": "not really a foodie",
+                    "meaning": "딱히 미식가는 아니다",
+                    "examples": [
+                        "Since I'm not really a foodie, food isn't usually the most important part of a trip for me anyway."
+                    ],
+                    "patterns": [
+                        "not really a foodie"
+                    ]
+                },
+                {
+                    "expression": "buy quite a lot of things",
+                    "meaning": "꽤 많은 것을 사다",
+                    "examples": [
+                        "I also bought quite a lot of things while I was there."
+                    ],
+                    "patterns": [
+                        "bought quite a lot of things"
+                    ]
+                },
+                {
+                    "expression": "end up buying ~",
+                    "meaning": "결국 ~를 사게 되다",
+                    "examples": [
+                        "I ended up buying a book of his work."
+                    ],
+                    "patterns": [
+                        "ended up buying a book of his work"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "예술 · 문화 경험",
+            "items": [
+                {
+                    "expression": "visit art museums",
+                    "meaning": "미술관에 가다",
+                    "examples": [
+                        "In Amsterdam, I also visited some art museums."
+                    ],
+                    "patterns": [
+                        "visited some art museums"
+                    ]
+                },
+                {
+                    "expression": "introduce me to ~",
+                    "meaning": "나에게 ~를 알게 해주다",
+                    "examples": [
+                        "One of them introduced me to a designer whose work I instantly fell in love with."
+                    ],
+                    "patterns": [
+                        "introduced me to a designer"
+                    ]
+                },
+                {
+                    "expression": "instantly fall in love with ~",
+                    "meaning": "~에 바로 푹 빠지다",
+                    "examples": [
+                        "I instantly fell in love with his work."
+                    ],
+                    "patterns": [
+                        "instantly fell in love with"
+                    ]
+                },
+                {
+                    "expression": "a book of someone's work",
+                    "meaning": "누군가의 작품집",
+                    "examples": [
+                        "I ended up buying a book of his work."
+                    ],
+                    "patterns": [
+                        "a book of his work"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "여행 회고 · 마무리",
+            "items": [
+                {
+                    "expression": "one of my favorite travel memories",
+                    "meaning": "가장 좋아하는 여행 기억 중 하나",
+                    "examples": [
+                        "It's still one of my favorite travel memories."
+                    ],
+                    "patterns": [
+                        "one of my favorite travel memories"
+                    ]
+                },
+                {
+                    "expression": "now that I think about it",
+                    "meaning": "생각해보니",
+                    "examples": [
+                        "Now that I think about it, visual experiences seem to be one of the most important things for me when I travel."
+                    ],
+                    "patterns": [
+                        "Now that I think about it"
+                    ]
+                },
+                {
+                    "expression": "visual experiences seem to be ~",
+                    "meaning": "시각적 경험이 ~인 것 같다",
+                    "examples": [
+                        "Visual experiences seem to be one of the most important things for me when I travel."
+                    ],
+                    "patterns": [
+                        "visual experiences seem to be",
+                        "Visual experiences seem to be"
+                    ]
+                },
+                {
+                    "expression": "what I really enjoyed was ~",
+                    "meaning": "내가 정말 즐겼던 것은 ~였다",
+                    "examples": [
+                        "What I really enjoyed was the overall visual experience."
+                    ],
+                    "patterns": [
+                        "What I really enjoyed was"
+                    ]
+                },
+                {
+                    "expression": "especially memorable",
+                    "meaning": "특히 기억에 남는",
+                    "examples": [
+                        "Italy was especially memorable because the food was incredible."
+                    ],
+                    "patterns": [
+                        "especially memorable"
+                    ]
+                },
+                {
+                    "expression": "favorite travel experiences overall",
+                    "meaning": "전체적으로 가장 좋아하는 여행 경험들",
+                    "examples": [
+                        "Those were some of my favorite travel experiences overall."
+                    ],
+                    "patterns": [
+                        "favorite travel experiences overall"
+                    ]
+                }
+            ]
+        }
+    ],
+    "phases": [
+        {
+            "title": "여행 전 · 배경 설명",
+            "items": [
+                {
+                    "expression": "when I was an exchange student",
+                    "meaning": "내가 교환학생이었을 때",
+                    "examples": [
+                        "I traveled to more than ten countries when I was an exchange student in Germany."
+                    ],
+                    "patterns": [
+                        "exchange student in Germany",
+                        "exchange student"
+                    ]
+                },
+                {
+                    "expression": "before I started that year",
+                    "meaning": "그 해가 시작되기 전에",
+                    "examples": [
+                        "Before I started that year, my parents wanted me to relax."
+                    ],
+                    "patterns": [
+                        "Before I started that year"
+                    ]
+                },
+                {
+                    "expression": "for some context",
+                    "meaning": "배경을 조금 설명하자면",
+                    "examples": [
+                        "For some context, I'm originally from Gwangju."
+                    ],
+                    "patterns": [
+                        "For some context"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "여행 중 · 활동 묘사",
+            "items": [
+                {
+                    "expression": "visit London and Edinburgh",
+                    "meaning": "런던과 에든버러를 방문하다",
+                    "examples": [
+                        "When I was in the UK, I visited London and Edinburgh."
+                    ],
+                    "patterns": [
+                        "visited London and Edinburgh"
+                    ]
+                },
+                {
+                    "expression": "go up Calton Hill",
+                    "meaning": "칼턴 힐에 올라가다",
+                    "examples": [
+                        "I also went up Calton Hill."
+                    ],
+                    "patterns": [
+                        "went up Calton Hill"
+                    ]
+                },
+                {
+                    "expression": "look around bookstores",
+                    "meaning": "서점들을 둘러보다",
+                    "examples": [
+                        "We visited a lot of bookstores and shops that sold vintage interior design objects."
+                    ],
+                    "patterns": [
+                        "visited a lot of bookstores"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "여행 후 · 감상 정리",
+            "items": [
+                {
+                    "expression": "looking back / now that I think about it",
+                    "meaning": "돌이켜보면 / 생각해보니",
+                    "examples": [
+                        "Now that I think about it, visual experiences seem to be one of the most important things for me when I travel."
+                    ],
+                    "patterns": [
+                        "Now that I think about it"
+                    ]
+                },
+                {
+                    "expression": "that's one of the reasons why ~",
+                    "meaning": "그게 ~한 이유 중 하나다",
+                    "examples": [
+                        "That's probably one of the reasons why I remember the trip so fondly."
+                    ],
+                    "patterns": [
+                        "one of the reasons why"
+                    ]
+                },
+                {
+                    "expression": "overall",
+                    "meaning": "전체적으로 보면",
+                    "examples": [
+                        "Those were probably my top three countries from my time as an exchange student, and some of my favorite travel experiences overall."
+                    ],
+                    "patterns": [
+                        "overall"
+                    ]
+                }
+            ]
+        }
+    ]
+},
+{
+  "id": "store",
+  "label": "store",
+  "sections": [
+    {
+      "title": "가게를 발견하다 · 들어가다",
+      "items": [
+        {
+          "expression": "come across a store",
+          "meaning": "가게를 우연히 발견하다",
+          "examples": [
+            "We came across a pretty jewelry store in Myeongdong.",
+            "I came across a small vintage shop while walking around.",
+            "We came across a store that looked really interesting.",
+            "I came across a cute accessory store on a side street.",
+            "While walking through the streets, we came across this pretty store."
+          ],
+          "patterns": [
+            "came across a pretty jewelry store",
+            "came across a store",
+            "came across"
+          ]
+        },
+        {
+          "expression": "catch my eye",
+          "meaning": "눈길을 끌다",
+          "examples": [
+            "The store immediately caught my eye.",
+            "A cute bracelet caught my eye.",
+            "The display caught my eye.",
+            "The mushroom-shaped key ring caught my eye.",
+            "The jewelry section caught my eye as soon as I walked in."
+          ],
+          "patterns": [
+            "caught my eye",
+            "catch my eye"
+          ]
+        },
+        {
+          "expression": "go right in",
+          "meaning": "바로 들어가다",
+          "examples": [
+            "The store looked stylish, so we went right in.",
+            "We saw the shop and went right in.",
+            "It looked interesting, so we went right in.",
+            "Since the store looked pretty, we went right in.",
+            "We were curious, so we went right in."
+          ],
+          "patterns": [
+            "went right in",
+            "go right in"
+          ]
+        },
+        {
+          "expression": "look inviting",
+          "meaning": "들어가 보고 싶게 생기다",
+          "examples": [
+            "The store looked really inviting.",
+            "The display looked inviting.",
+            "It looked cozy and inviting.",
+            "The entrance looked inviting, so we decided to check it out.",
+            "The shop looked inviting from the outside."
+          ],
+          "patterns": [
+            "looked inviting",
+            "look inviting"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "가게 둘러보기",
+      "items": [
+        {
+          "expression": "look around the store",
+          "meaning": "가게를 둘러보다",
+          "examples": [
+            "We spent a long time looking around the store.",
+            "I looked around all four floors.",
+            "We looked around together.",
+            "While looking around the store, I found many items I liked.",
+            "We looked around every floor before buying anything."
+          ],
+          "patterns": [
+            "looking around all the floors",
+            "looking around the store",
+            "looked around",
+            "look around"
+          ]
+        },
+        {
+          "expression": "browse",
+          "meaning": "구경하다, 둘러보다",
+          "examples": [
+            "We were just browsing.",
+            "I like browsing accessory stores.",
+            "We spent an hour browsing.",
+            "At first, we were just browsing without planning to buy anything.",
+            "Browsing the store was fun because there were so many cute items."
+          ],
+          "patterns": [
+            "browsing",
+            "browse"
+          ]
+        },
+        {
+          "expression": "check out",
+          "meaning": "살펴보다",
+          "examples": [
+            "We checked out every floor.",
+            "I checked out the bracelet section.",
+            "Let's check out that corner.",
+            "We checked out the string jewelry section.",
+            "I wanted to check out all the accessories before choosing one."
+          ],
+          "patterns": [
+            "checked out",
+            "check out"
+          ]
+        },
+        {
+          "expression": "come across a section",
+          "meaning": "특정 코너를 우연히 발견하다",
+          "examples": [
+            "Then we came across a section with knitted string jewelry.",
+            "We came across a section full of adjustable bracelets.",
+            "I came across a small corner with stone accessories.",
+            "We came across the bracelet section on the last floor.",
+            "Luckily, we came across a section that had items for both of us."
+          ],
+          "patterns": [
+            "came across a section",
+            "came across the bracelet section"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "취향에 맞는 물건 찾기",
+      "items": [
+        {
+          "expression": "match my style",
+          "meaning": "내 스타일과 잘 맞다",
+          "examples": [
+            "I found many items that matched my style.",
+            "This bracelet matches my style perfectly.",
+            "Most of the accessories matched my style.",
+            "I liked the store because many items matched my style.",
+            "The jewelry had a cute but stylish look that matched my style."
+          ],
+          "patterns": [
+            "matched my style",
+            "match my style"
+          ]
+        },
+        {
+          "expression": "be exactly my style",
+          "meaning": "완전 내 취향이다",
+          "examples": [
+            "That necklace was exactly my style.",
+            "The whole store was exactly my style.",
+            "Those earrings were exactly my style.",
+            "The bracelet was simple and cute, so it was exactly my style.",
+            "I kept finding items that were exactly my style."
+          ],
+          "patterns": [
+            "exactly my style"
+          ]
+        },
+        {
+          "expression": "fall in love with",
+          "meaning": "푹 빠지다, 한눈에 반하다",
+          "examples": [
+            "I fell in love with the bracelet.",
+            "I instantly fell in love with the design.",
+            "I fell in love with the store.",
+            "My boyfriend fell in love with the mushroom-shaped key ring.",
+            "I fell in love with the unique details."
+          ],
+          "patterns": [
+            "fell in love with",
+            "instantly fell in love with"
+          ]
+        },
+        {
+          "expression": "be just the right size",
+          "meaning": "딱 맞는 사이즈이다",
+          "examples": [
+            "Many of the items were just the right size for me.",
+            "The bracelet was just the right size.",
+            "It was just the right size for my wrist.",
+            "Sadly, most of the items were not the right size for him.",
+            "I was happy because the ring was just the right size."
+          ],
+          "patterns": [
+            "just the right size",
+            "the right size"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "사이즈 · 착용감",
+      "items": [
+        {
+          "expression": "fit someone",
+          "meaning": "누군가에게 맞다",
+          "examples": [
+            "The bracelet fit him perfectly.",
+            "Unfortunately, most items didn't fit him.",
+            "I finally found something that fit him.",
+            "Does this bracelet fit you?",
+            "The ring fit me, but it didn't fit my boyfriend."
+          ],
+          "patterns": [
+            "fit him perfectly",
+            "fit him",
+            "didn't fit",
+            "fit me"
+          ]
+        },
+        {
+          "expression": "be adjustable",
+          "meaning": "조절 가능하다",
+          "examples": [
+            "The bracelets were adjustable.",
+            "Luckily, the item was adjustable.",
+            "Adjustable accessories are convenient.",
+            "Since the bracelet was adjustable, my boyfriend could wear it.",
+            "The string jewelry was adjustable, so it worked for both of us."
+          ],
+          "patterns": [
+            "were all adjustable",
+            "was adjustable",
+            "adjustable"
+          ]
+        },
+        {
+          "expression": "be in women's sizes",
+          "meaning": "여성용 사이즈로 되어 있다",
+          "examples": [
+            "Most of the items were in women's sizes.",
+            "The rings were mostly in women's sizes.",
+            "My boyfriend had trouble because many accessories were in women's sizes.",
+            "The store had many cute items, but they were mostly in women's sizes.",
+            "Sadly, the bracelets in that section were in women's sizes."
+          ],
+          "patterns": [
+            "in women's sizes",
+            "women's sizes"
+          ]
+        },
+        {
+          "expression": "find someone's size",
+          "meaning": "누군가에게 맞는 사이즈를 찾다",
+          "examples": [
+            "I couldn't really find his size.",
+            "It was hard to find my boyfriend's size.",
+            "I finally found his size in the last section.",
+            "We tried to find his size, but most items were too small.",
+            "Finding his size took longer than expected."
+          ],
+          "patterns": [
+            "find his size",
+            "found his size",
+            "finding his size"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "커플 쇼핑",
+      "items": [
+        {
+          "expression": "buy matching bracelets",
+          "meaning": "커플 팔찌를 사다",
+          "examples": [
+            "We bought matching bracelets together.",
+            "We wanted matching bracelets.",
+            "It was our first matching accessory.",
+            "In the end, we bought matching bracelets.",
+            "Buying matching bracelets made the day feel special."
+          ],
+          "patterns": [
+            "bought matching bracelets",
+            "matching bracelets"
+          ]
+        },
+        {
+          "expression": "shop together",
+          "meaning": "함께 쇼핑하다",
+          "examples": [
+            "We enjoy shopping together.",
+            "We spent the afternoon shopping together.",
+            "Shopping together is one of our favorite activities.",
+            "It was nice to shop together in Myeongdong.",
+            "We don't always shop together, so it felt special."
+          ],
+          "patterns": [
+            "shopping together",
+            "shop together"
+          ]
+        },
+        {
+          "expression": "look good on someone",
+          "meaning": "누군가에게 잘 어울리다",
+          "examples": [
+            "I thought it would look good on him.",
+            "This bracelet looks good on you.",
+            "That necklace would look good on her.",
+            "My boyfriend looked for items that would look good on me.",
+            "I tried to find something that would look good on him."
+          ],
+          "patterns": [
+            "look good on",
+            "looks good on",
+            "would look good on"
+          ]
+        },
+        {
+          "expression": "recommend something to someone",
+          "meaning": "누군가에게 무언가를 추천하다",
+          "examples": [
+            "I recommended the bracelet to him.",
+            "She recommended a necklace to me.",
+            "I finally found something I could recommend to him.",
+            "My boyfriend recommended a few earrings to me.",
+            "I was happy that I could recommend an item to him."
+          ],
+          "patterns": [
+            "recommend to him",
+            "recommended the bracelet to him",
+            "recommend something to someone",
+            "recommend"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "감정 표현",
+      "items": [
+        {
+          "expression": "feel bad",
+          "meaning": "미안한 마음이 들다",
+          "examples": [
+            "I felt bad because I couldn't find anything for him.",
+            "I felt bad at first.",
+            "I felt bad that he couldn't find his size.",
+            "At first, I felt kind of bad.",
+            "I felt bad because he was helping me so much."
+          ],
+          "patterns": [
+            "felt bad",
+            "feeling bad",
+            "feel bad"
+          ]
+        },
+        {
+          "expression": "react positively",
+          "meaning": "좋은 반응을 보이다",
+          "examples": [
+            "He reacted really positively.",
+            "My boyfriend reacted positively to my choices.",
+            "Everyone reacted positively.",
+            "He reacted so positively that I felt grateful.",
+            "I liked that he reacted positively while looking around with me."
+          ],
+          "patterns": [
+            "reacted really positively",
+            "reacted positively"
+          ]
+        },
+        {
+          "expression": "finally find something for someone",
+          "meaning": "마침내 누군가에게 맞는 것을 찾다",
+          "examples": [
+            "I finally found something for him.",
+            "We finally found a bracelet he could wear.",
+            "I finally found the perfect item.",
+            "In the last section, I finally found something for my boyfriend.",
+            "I was relieved when I finally found something for him."
+          ],
+          "patterns": [
+            "finally found something for him",
+            "finally found",
+            "found something for him"
+          ]
+        },
+        {
+          "expression": "be relieved",
+          "meaning": "안심하다",
+          "examples": [
+            "I was relieved when we found something he could wear.",
+            "I felt relieved because the bracelet fit him.",
+            "We were relieved to find an adjustable bracelet.",
+            "I was relieved that he also found something he liked.",
+            "Finding his item made me feel relieved."
+          ],
+          "patterns": [
+            "was relieved",
+            "felt relieved",
+            "feel relieved"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "쇼핑 마무리 · 후기",
+      "items": [
+        {
+          "expression": "end up buying",
+          "meaning": "결국 사게 되다",
+          "examples": [
+            "We ended up buying matching bracelets.",
+            "I ended up buying more than I planned.",
+            "He ended up buying a key ring.",
+            "We ended up buying something for both of us.",
+            "Even though we were just browsing, we ended up buying bracelets."
+          ],
+          "patterns": [
+            "ended up buying"
+          ]
+        },
+        {
+          "expression": "turn out to be",
+          "meaning": "결과적으로 ~이다",
+          "examples": [
+            "It turned out to be a great shopping experience.",
+            "The store turned out to be amazing.",
+            "It turned out to be one of my favorite shops.",
+            "The day turned out to be more fun than I expected.",
+            "In the end, it turned out to be a nice shopping experience for both of us."
+          ],
+          "patterns": [
+            "turned out to be"
+          ]
+        },
+        {
+          "expression": "have a great shopping experience",
+          "meaning": "좋은 쇼핑 경험을 하다",
+          "examples": [
+            "We had a great shopping experience.",
+            "It was one of my best shopping experiences.",
+            "We had a memorable shopping experience.",
+            "The store gave us a great shopping experience.",
+            "It became a great shopping experience for both of us."
+          ],
+          "patterns": [
+            "great shopping experience",
+            "shopping experience"
+          ]
+        },
+        {
+          "expression": "be worth it",
+          "meaning": "그럴 만한 가치가 있다",
+          "examples": [
+            "The bracelet was definitely worth it.",
+            "The time we spent looking around was worth it.",
+            "The key ring was cute, so it was worth it.",
+            "Even though it took a while, it was worth it.",
+            "The store was crowded, but it was worth it."
+          ],
+          "patterns": [
+            "worth it"
+          ]
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "title": "방문 전 · 발견",
+      "items": [
+        {
+          "expression": "walk through the streets",
+          "meaning": "거리를 걸어 다니다",
+          "examples": [
+            "We were walking through the streets when we found this pretty jewelry store.",
+            "We walked through the streets of Myeongdong.",
+            "While walking through the streets, we came across a cute shop.",
+            "We spent the afternoon walking through the streets.",
+            "The streets were full of interesting stores."
+          ],
+          "patterns": [
+            "walking through the streets",
+            "walked through the streets",
+            "walk through the streets"
+          ]
+        },
+        {
+          "expression": "spend the day with someone",
+          "meaning": "누군가와 하루를 보내다",
+          "examples": [
+            "I went to Myeongdong to spend the day with my boyfriend.",
+            "I spent the day with my boyfriend in Myeongdong.",
+            "We spent the day together shopping and walking around.",
+            "I wanted to spend the day with him somewhere fun.",
+            "Spending the day with him made the experience more special."
+          ],
+          "patterns": [
+            "spend the day with my boyfriend",
+            "spent the day with",
+            "spend the day"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "방문 중 · 구경과 선택",
+      "items": [
+        {
+          "expression": "look through all the floors",
+          "meaning": "모든 층을 둘러보다",
+          "examples": [
+            "While looking through all the floors, I found many items I liked.",
+            "We looked through all the floors before deciding what to buy.",
+            "The store had four floors, so it took time to look through everything.",
+            "I enjoyed looking through all the floors.",
+            "Looking through all the floors made the store feel huge."
+          ],
+          "patterns": [
+            "looking through all the floors",
+            "look through all the floors"
+          ]
+        },
+        {
+          "expression": "find an item someone can wear",
+          "meaning": "누군가가 착용할 수 있는 물건을 찾다",
+          "examples": [
+            "Fortunately, we found one that my boyfriend could wear.",
+            "I wanted to find an item he could wear.",
+            "We finally found a bracelet he could wear.",
+            "It was hard to find something he could wear.",
+            "The adjustable bracelet was an item he could wear comfortably."
+          ],
+          "patterns": [
+            "found one that my boyfriend could wear",
+            "he could wear",
+            "could wear"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "방문 후 · 감상 정리",
+      "items": [
+        {
+          "expression": "in the end",
+          "meaning": "결국에는",
+          "examples": [
+            "In the end, it turned out to be a really nice shopping experience.",
+            "In the end, we both found something we liked.",
+            "In the end, I was happy with what we bought.",
+            "In the end, the shopping trip was successful.",
+            "In the end, the bracelet became a meaningful memory."
+          ],
+          "patterns": [
+            "in the end",
+            "In the end"
+          ]
+        },
+        {
+          "expression": "for both of us",
+          "meaning": "우리 둘 모두에게",
+          "examples": [
+            "It was a nice shopping experience for both of us.",
+            "The bracelets were meaningful for both of us.",
+            "The store had something for both of us in the end.",
+            "It became a good memory for both of us.",
+            "Buying matching bracelets made the day special for both of us."
+          ],
+          "patterns": [
+            "for both of us"
+          ]
+        }
+      ]
+    }
+  ]
+},
+{
+  "id": "business",
+  "label": "business",
+  "sections": [
+    {
+      "title": "작별 인사 · 아쉬움 표현",
+      "items": [
+        {
+          "expression": "say a proper goodbye",
+          "meaning": "제대로 작별 인사를 하다",
+          "examples": [
+            "We were too busy, so we didn't really get to say a proper goodbye.",
+            "I wanted to say a proper goodbye, but I didn't get the chance.",
+            "It felt sad because we couldn't say a proper goodbye.",
+            "Before he left, I hoped we could say a proper goodbye.",
+            "We said goodbye, but it didn't feel like a proper goodbye."
+          ],
+          "patterns": [
+            "say a proper goodbye",
+            "get to say a proper goodbye",
+            "proper goodbye"
+          ]
+        },
+        {
+          "expression": "give someone a sincere goodbye",
+          "meaning": "누군가에게 진심 어린 작별 인사를 하다",
+          "examples": [
+            "I couldn't give him a sincere goodbye.",
+            "I wanted to give him a sincere goodbye before he left.",
+            "Because I was busy, I couldn't give him a sincere goodbye.",
+            "It still bothers me that I couldn't give him a sincere goodbye.",
+            "A sincere goodbye would have made me feel better."
+          ],
+          "patterns": [
+            "sincere goodbye",
+            "give him a sincere goodbye"
+          ]
+        },
+        {
+          "expression": "It wasn't enough.",
+          "meaning": "충분하지 않았다",
+          "examples": [
+            "We said goodbye, but it wasn't enough.",
+            "I thanked him quickly, but it wasn't enough.",
+            "The goodbye was too short, so it wasn't enough.",
+            "I felt like it wasn't enough after everything he did for me.",
+            "We talked for a moment, but it wasn't enough."
+          ],
+          "patterns": [
+            "It wasn't enough",
+            "wasn't enough"
+          ]
+        },
+        {
+          "expression": "Today was his last day.",
+          "meaning": "오늘이 그의 마지막 출근 날이었다",
+          "examples": [
+            "Today was his last day, so I felt really sad.",
+            "I found out that today was his last day at work.",
+            "Since today was his last day, I wanted to thank him.",
+            "Today was his last day, but we were too busy to have lunch.",
+            "I couldn't believe today was his last day."
+          ],
+          "patterns": [
+            "Today was his last day",
+            "last day"
+          ]
+        },
+        {
+          "expression": "I didn't get the chance to ~",
+          "meaning": "~할 기회를 얻지 못했다",
+          "examples": [
+            "I didn't get the chance to buy him coffee.",
+            "I didn't get the chance to thank him properly.",
+            "We didn't get the chance to have lunch together.",
+            "I wanted to talk to him, but I didn't get the chance.",
+            "I didn't get the chance to spend more time with him."
+          ],
+          "patterns": [
+            "didn't get the chance",
+            "get the chance"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "좋은 동료 설명하기",
+      "items": [
+        {
+          "expression": "He's around my age.",
+          "meaning": "그는 나와 나이가 비슷하다",
+          "examples": [
+            "He's around my age, so it was easy to talk to him.",
+            "We're around the same age.",
+            "Because he's around my age, we got along well.",
+            "She is around my age, so we became close quickly.",
+            "I feel comfortable with coworkers who are around my age."
+          ],
+          "patterns": [
+            "around my age",
+            "around the same age"
+          ]
+        },
+        {
+          "expression": "He's talkative, but he knows personal boundaries.",
+          "meaning": "말은 많지만 선을 잘 지킨다",
+          "examples": [
+            "He's talkative, but he knows personal boundaries.",
+            "She is talkative, but she never makes people uncomfortable.",
+            "He talks a lot, but he knows where the line is.",
+            "I like him because he knows personal boundaries.",
+            "Even though he's outgoing, he respects personal boundaries."
+          ],
+          "patterns": [
+            "talkative, but he knows personal boundaries",
+            "knows personal boundaries",
+            "personal boundaries"
+          ]
+        },
+        {
+          "expression": "He has a great sense of humor.",
+          "meaning": "유머 감각이 좋다",
+          "examples": [
+            "He has a great sense of humor, so everyone enjoys talking with him.",
+            "She has a nice sense of humor.",
+            "His sense of humor makes the office atmosphere better.",
+            "I like people who have a good sense of humor.",
+            "He always makes people laugh with his sense of humor."
+          ],
+          "patterns": [
+            "great sense of humor",
+            "nice sense of humor",
+            "sense of humor"
+          ]
+        },
+        {
+          "expression": "He's strict about work.",
+          "meaning": "일에는 엄격하다",
+          "examples": [
+            "Sometimes he's strict about work.",
+            "She's strict about deadlines, but very kind.",
+            "He is strict about work, but he is also supportive.",
+            "I respect people who are strict about work.",
+            "Even though he's strict about work, he's easy to talk to."
+          ],
+          "patterns": [
+            "strict about work",
+            "strict about"
+          ]
+        },
+        {
+          "expression": "He was always willing to help.",
+          "meaning": "그는 항상 기꺼이 도와주었다",
+          "examples": [
+            "Whenever I asked him for help, he was always willing to help.",
+            "She is always willing to help other people.",
+            "He was willing to help even when he was busy.",
+            "I appreciated him because he was always willing to help.",
+            "My coworker is the kind of person who is willing to help."
+          ],
+          "patterns": [
+            "willing to help",
+            "always willing to help"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "업무 도움 · 협업 표현",
+      "items": [
+        {
+          "expression": "ask someone for help",
+          "meaning": "누군가에게 도움을 요청하다",
+          "examples": [
+            "Whenever I asked him for help, he always said yes.",
+            "I often asked her for help when I was confused.",
+            "Everyone asks her for help because she is kind.",
+            "It's okay to ask coworkers for help.",
+            "I asked him for help with the company event."
+          ],
+          "patterns": [
+            "asked him for help",
+            "asks her for help",
+            "ask someone for help",
+            "asked for help"
+          ]
+        },
+        {
+          "expression": "make a reservation for equipment",
+          "meaning": "장비 예약을 하다",
+          "examples": [
+            "I had to make reservations for equipment for company events.",
+            "He helped me make a reservation for the equipment.",
+            "I needed to make a reservation for the meeting room.",
+            "Our team had to make reservations for several devices.",
+            "Making reservations for equipment was part of the event preparation."
+          ],
+          "patterns": [
+            "make reservations for equipment",
+            "make a reservation",
+            "reservation for equipment"
+          ]
+        },
+        {
+          "expression": "help me with that part",
+          "meaning": "그 부분을 도와주다",
+          "examples": [
+            "He helped me a lot with that part.",
+            "She helped me with the difficult part of the project.",
+            "I appreciated him because he helped me with that part.",
+            "Could you help me with this part?",
+            "He handled that part very smoothly."
+          ],
+          "patterns": [
+            "helped me with that part",
+            "help me with that part",
+            "with that part"
+          ]
+        },
+        {
+          "expression": "arrange everything for me",
+          "meaning": "필요한 것들을 잘 준비해주다",
+          "examples": [
+            "He arranged everything for me, so I could focus on my work.",
+            "She arranged the equipment for the event.",
+            "My coworker arranged everything quickly.",
+            "He helped arrange the schedule and equipment.",
+            "Thanks to him, everything was arranged well."
+          ],
+          "patterns": [
+            "arranged everything",
+            "arrange everything",
+            "arranged well"
+          ]
+        },
+        {
+          "expression": "coordinate a company event",
+          "meaning": "회사 행사를 조율하다",
+          "examples": [
+            "I had to coordinate a company event.",
+            "He helped me coordinate company events.",
+            "Coordinating a company event requires a lot of preparation.",
+            "I worked with HR to coordinate the event.",
+            "She is good at coordinating events."
+          ],
+          "patterns": [
+            "coordinate a company event",
+            "coordinate company events",
+            "coordinating a company event",
+            "coordinating events"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "동료 성격 · 태도 표현",
+      "items": [
+        {
+          "expression": "be considerate",
+          "meaning": "배려심이 있다",
+          "examples": [
+            "She is very considerate.",
+            "My coworker is considerate and easy to work with.",
+            "I like working with considerate people.",
+            "She is always considerate of other people's feelings.",
+            "Being considerate is one of her strengths."
+          ],
+          "patterns": [
+            "is very considerate",
+            "considerate"
+          ]
+        },
+        {
+          "expression": "listen to other people's opinions",
+          "meaning": "다른 사람 의견을 잘 듣다",
+          "examples": [
+            "She always listens to other people's opinions.",
+            "Good coworkers listen to other people's opinions.",
+            "She listens carefully before making a decision.",
+            "I learned from her how to listen to other people's opinions.",
+            "Our team works well because we listen to each other's opinions."
+          ],
+          "patterns": [
+            "listens to other people's opinions",
+            "listen to other people's opinions",
+            "listens carefully"
+          ]
+        },
+        {
+          "expression": "be flexible",
+          "meaning": "융통성이 있다",
+          "examples": [
+            "She's flexible, so she's easy to work with.",
+            "I admire her because she is flexible.",
+            "A flexible attitude is important at work.",
+            "She is flexible when plans change.",
+            "I learned how to be more flexible from her."
+          ],
+          "patterns": [
+            "She's flexible",
+            "flexible"
+          ]
+        },
+        {
+          "expression": "have no bad intentions",
+          "meaning": "악의가 없다",
+          "examples": [
+            "She doesn't have any bad intentions.",
+            "Even when she is honest, she has no bad intentions.",
+            "People like her because she has no bad intentions.",
+            "Her face shows what she thinks, but she has no bad intentions.",
+            "I know she means well and has no bad intentions."
+          ],
+          "patterns": [
+            "bad intentions",
+            "no bad intentions",
+            "doesn't have any bad intentions"
+          ]
+        },
+        {
+          "expression": "always have a smile on one's face",
+          "meaning": "항상 미소를 띠고 있다",
+          "examples": [
+            "She always has a smile on her face.",
+            "He always has a smile on his face at work.",
+            "She makes people comfortable because she has a smile on her face.",
+            "I like that she always has a little smile on her face.",
+            "Having a smile on her face makes her approachable."
+          ],
+          "patterns": [
+            "has a smile on her face",
+            "smile on her face",
+            "always has a smile"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "구매 · 협상 · 위기 해결",
+      "items": [
+        {
+          "expression": "be good at negotiating",
+          "meaning": "협상을 잘하다",
+          "examples": [
+            "She's really good at negotiating.",
+            "I heard she is very good at negotiating prices.",
+            "Being good at negotiating is important in purchasing.",
+            "She is good at negotiating with suppliers.",
+            "Thanks to her negotiating skills, we saved money."
+          ],
+          "patterns": [
+            "good at negotiating",
+            "negotiating"
+          ]
+        },
+        {
+          "expression": "the price went up",
+          "meaning": "가격이 올랐다",
+          "examples": [
+            "The price of plastic went up because of international issues.",
+            "Raw material prices went up suddenly.",
+            "When the price went up, our company had a difficult time.",
+            "The price went up, so we had to find another supplier.",
+            "The cost of production went up as well."
+          ],
+          "patterns": [
+            "price went up",
+            "prices went up",
+            "went up"
+          ]
+        },
+        {
+          "expression": "get really expensive",
+          "meaning": "매우 비싸지다",
+          "examples": [
+            "The plastic got really expensive.",
+            "Even the coated labels got really expensive.",
+            "It got really expensive after the shipment problem.",
+            "Raw materials got really expensive, so we couldn't afford them.",
+            "Everything got more expensive during that period."
+          ],
+          "patterns": [
+            "got really expensive",
+            "get really expensive",
+            "more expensive"
+          ]
+        },
+        {
+          "expression": "find a supplier at a reasonable price",
+          "meaning": "합리적인 가격의 공급업체를 찾다",
+          "examples": [
+            "She found a supplier at a reasonable price.",
+            "We needed to find a supplier at a reasonable price.",
+            "She found a new factory that could produce it at a reasonable price.",
+            "A reasonable price was important because our budget was limited.",
+            "Thanks to her, we found a reasonable price."
+          ],
+          "patterns": [
+            "supplier at a reasonable price",
+            "reasonable price",
+            "at a reasonable price"
+          ]
+        },
+        {
+          "expression": "save the company",
+          "meaning": "회사를 살리다",
+          "examples": [
+            "Everyone says she saved the company.",
+            "She saved the company by finding a new supplier.",
+            "Her decision helped save the company from a serious problem.",
+            "It felt like she saved our production process.",
+            "Thanks to her, the company avoided a major issue."
+          ],
+          "patterns": [
+            "saved the company",
+            "save the company",
+            "avoided a major issue"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "회사 소개 · 산업 설명",
+      "items": [
+        {
+          "expression": "develop vaccines and medicines for animals",
+          "meaning": "동물용 백신과 의약품을 개발하다",
+          "examples": [
+            "I work for a company that develops vaccines and medicines for animals.",
+            "We develop vaccines and medicines for livestock and pets.",
+            "Our company develops animal vaccines and drugs.",
+            "The company focuses on developing vaccines for animals.",
+            "We mainly develop products for animal health."
+          ],
+          "patterns": [
+            "develops vaccines and medicines for animals",
+            "develop vaccines and medicines",
+            "animal vaccines"
+          ]
+        },
+        {
+          "expression": "work with other companies through consignment production",
+          "meaning": "다른 회사와 위탁생산을 하다",
+          "examples": [
+            "We work with other companies through consignment production.",
+            "Our company does consignment production with other companies.",
+            "Since we don't have a vaccine factory in Hwaseong, we use consignment production.",
+            "Consignment production is important for our business.",
+            "We rely on other companies for consignment production."
+          ],
+          "patterns": [
+            "consignment production",
+            "through consignment production",
+            "does consignment production"
+          ]
+        },
+        {
+          "expression": "exports are essential",
+          "meaning": "수출이 필수적이다",
+          "examples": [
+            "Exports are essential for our company.",
+            "Because the domestic market is small, exports are essential.",
+            "Exports are essential to our business.",
+            "Our company relies on exports.",
+            "Without exports, it would be hard to grow."
+          ],
+          "patterns": [
+            "Exports are essential",
+            "exports are essential",
+            "relies on exports"
+          ]
+        },
+        {
+          "expression": "the domestic market is relatively small",
+          "meaning": "국내 시장이 비교적 작다",
+          "examples": [
+            "The domestic market is relatively small.",
+            "Since the domestic market is relatively small, we focus on exports.",
+            "Our domestic market is small compared to overseas markets.",
+            "The domestic market is not big enough for our business.",
+            "Because of the small domestic market, export sales matter a lot."
+          ],
+          "patterns": [
+            "domestic market is relatively small",
+            "domestic market is small",
+            "small domestic market"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "업무 스타일 · 프로젝트 설명",
+      "items": [
+        {
+          "expression": "project-based work",
+          "meaning": "프로젝트성 업무",
+          "examples": [
+            "I prefer project-based work to routine work.",
+            "Project-based work has a clear goal.",
+            "I enjoy project-based work because every project is different.",
+            "In project-based work, we work toward a specific result.",
+            "Project-based work can be challenging, but I enjoy it."
+          ],
+          "patterns": [
+            "project-based work",
+            "project based work"
+          ]
+        },
+        {
+          "expression": "routine work",
+          "meaning": "반복 업무",
+          "examples": [
+            "Routine work means doing similar tasks every day.",
+            "I prefer project-based work to routine work.",
+            "Some people like routine work because it feels stable.",
+            "Routine work is important, but I prefer variety.",
+            "I don't enjoy doing the same routine work every day."
+          ],
+          "patterns": [
+            "routine work",
+            "routine"
+          ]
+        },
+        {
+          "expression": "set a clear goal and work toward it",
+          "meaning": "명확한 목표를 세우고 그것을 향해 일하다",
+          "examples": [
+            "In project-based work, we set a clear goal and work toward it.",
+            "I like setting a clear goal and working toward it.",
+            "Our team sets a clear goal for each project.",
+            "When we work toward a goal, the process feels meaningful.",
+            "A clear goal helps the team stay focused."
+          ],
+          "patterns": [
+            "set a clear goal",
+            "work toward it",
+            "clear goal"
+          ]
+        },
+        {
+          "expression": "clearly see the results",
+          "meaning": "결과를 분명히 확인하다",
+          "examples": [
+            "After the project ends, we can clearly see the results.",
+            "I like projects because I can clearly see the results.",
+            "When a product is launched, we can clearly see the results.",
+            "The final result makes the hard work worth it.",
+            "I feel proud when I can see the results."
+          ],
+          "patterns": [
+            "clearly see the results",
+            "see the results",
+            "final result"
+          ]
+        },
+        {
+          "expression": "enjoy the process",
+          "meaning": "과정을 즐기다",
+          "examples": [
+            "Even though it's challenging, I enjoy the process.",
+            "I enjoy the process of solving new problems.",
+            "I enjoy the process because every project is different.",
+            "The work is hard, but I still enjoy the process.",
+            "I learned to enjoy the process, not just the result."
+          ],
+          "patterns": [
+            "enjoy the process",
+            "enjoying the process"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "현재 프로젝트 · 규제 변화",
+      "items": [
+        {
+          "expression": "The current project I'm working on is about ~",
+          "meaning": "제가 현재 하고 있는 프로젝트는 ~에 관한 것입니다",
+          "examples": [
+            "The current project I'm working on is about developing a vaccine for pig diarrhea.",
+            "The current project I'm working on is about animal vaccine approval.",
+            "The current project I'm working on is about launching a new product.",
+            "The current project I'm working on has a clear goal.",
+            "The current project I'm working on is challenging but exciting."
+          ],
+          "patterns": [
+            "The current project I'm working on is about",
+            "current project"
+          ]
+        },
+        {
+          "expression": "get approval this year",
+          "meaning": "올해 허가를 받다",
+          "examples": [
+            "Our goal is to get approval this year.",
+            "We hope to get approval this year.",
+            "The team is working hard to get approval this year.",
+            "If we get approval this year, we can launch the product.",
+            "Getting approval this year is our main goal."
+          ],
+          "patterns": [
+            "get approval this year",
+            "approval this year",
+            "get approval"
+          ]
+        },
+        {
+          "expression": "have good efficacy",
+          "meaning": "효능이 좋다",
+          "examples": [
+            "We believe the product has good efficacy.",
+            "The vaccine is safe and has good efficacy.",
+            "Good efficacy is important for the approval process.",
+            "Because it has good efficacy, we are optimistic.",
+            "The data shows that it has good efficacy."
+          ],
+          "patterns": [
+            "good efficacy",
+            "has good efficacy"
+          ]
+        },
+        {
+          "expression": "regulations keep changing",
+          "meaning": "규정이 계속 바뀌다",
+          "examples": [
+            "The regulations keep changing, so we have to adjust quickly.",
+            "Because the regulations keep changing, the project is challenging.",
+            "Our industry needs to respond when regulations keep changing.",
+            "The regulations keep changing these days.",
+            "It is hard to keep up because regulations keep changing."
+          ],
+          "patterns": [
+            "regulations keep changing",
+            "regulation is changing",
+            "keep changing"
+          ]
+        },
+        {
+          "expression": "be in a good position",
+          "meaning": "유리한 위치에 있다",
+          "examples": [
+            "Fortunately, our product is in a good position.",
+            "Because of the regulation change, our product is in a good position.",
+            "We are in a good position compared to competitors.",
+            "It was difficult at first, but now we're in a good position.",
+            "Our product is positioned well in the market."
+          ],
+          "patterns": [
+            "in a good position",
+            "good position",
+            "positioned well"
+          ]
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "title": "상황 설명하기",
+      "items": [
+        {
+          "expression": "because of work",
+          "meaning": "일 때문에",
+          "examples": [
+            "I was really busy because of work.",
+            "Because of work, we couldn't have lunch together.",
+            "I couldn't say goodbye properly because of work.",
+            "We didn't have enough time because of work.",
+            "I felt bad because work kept me busy."
+          ],
+          "patterns": [
+            "because of work"
+          ]
+        },
+        {
+          "expression": "before he left",
+          "meaning": "그가 떠나기 전에",
+          "examples": [
+            "We were going to have lunch together before he left.",
+            "I wanted to thank him before he left.",
+            "Before he left, I wanted to buy him coffee.",
+            "We didn't have much time before he left.",
+            "I should have talked to him before he left."
+          ],
+          "patterns": [
+            "before he left"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "업무 설명하기",
+      "items": [
+        {
+          "expression": "whenever I needed help",
+          "meaning": "도움이 필요할 때마다",
+          "examples": [
+            "Whenever I needed help, he always helped me.",
+            "Whenever I needed help with events, I asked him.",
+            "She supported me whenever I needed help.",
+            "Whenever I needed help, he responded quickly.",
+            "I appreciated him because he helped whenever I needed help."
+          ],
+          "patterns": [
+            "Whenever I needed help",
+            "whenever I needed help"
+          ]
+        },
+        {
+          "expression": "focus on my own work",
+          "meaning": "내 업무에 집중하다",
+          "examples": [
+            "He handled everything, so I could focus on my own work.",
+            "His help allowed me to focus on my own work.",
+            "When he arranged the equipment, I could focus on my own work.",
+            "I wanted to focus on my own work, so his support was helpful.",
+            "Because of him, I had more time to focus on my work."
+          ],
+          "patterns": [
+            "focus on my own work",
+            "focus on my work"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "마무리 감상",
+      "items": [
+        {
+          "expression": "I really appreciated his support.",
+          "meaning": "그의 도움에 정말 감사했다",
+          "examples": [
+            "I really appreciated his support because it made my job easier.",
+            "I really appreciated his support during company events.",
+            "Looking back, I really appreciated his support.",
+            "I couldn't thank him enough, but I really appreciated his support.",
+            "His support meant a lot to me."
+          ],
+          "patterns": [
+            "really appreciated his support",
+            "appreciated his support",
+            "meant a lot to me"
+          ]
+        },
+        {
+          "expression": "I'm excited to see how things develop.",
+          "meaning": "앞으로 어떻게 전개될지 기대된다",
+          "examples": [
+            "I'm excited to see how things develop.",
+            "Even though the project is challenging, I'm excited to see how things develop.",
+            "Because our product is in a good position, I'm excited to see how things develop.",
+            "I'm looking forward to seeing how the project develops.",
+            "I feel excited about how the project will develop."
+          ],
+          "patterns": [
+            "excited to see how things develop",
+            "how things develop",
+            "looking forward to seeing"
+          ]
+        }
+      ]
+    }
+  ]
+},
+  {
+    "id": "school",
+    "label": "school",
+    "sections": [],
+    "phases": []
+  },
+  {
+    "id": "friends",
+    "label": "friends",
+    "sections": [],
+    "phases": []
+  }
+];
+const partyScript = "I have never hosted a big party myself, but I have been invited to quite a few parties over the years, so I’d like to talk about some of them.\n\nThe first real party I attended was my best friend’s birthday party when I was living in Canada. I was about 11 years old at the time, and it was a pool party. We spent most of the day swimming, having a nice dinner, and doing typical birthday activities such as giving presents. One thing I especially enjoyed was the piñata. We took turns hitting it until it broke open and candies fell out. It was a lot of fun, and I still remember it as my first proper party experience.\n\nWhile I was living in Canada, my school also held themed events almost every month. For example, there were clown parties and international parties. At the end of each month, we would have a special event day with a different theme. I remember one clown party in particular. My mom helped me dress up as a clown and put a lot of decorations on me. I thought I looked pretty good, but when I arrived at school, I realized that everyone else had gone all out with their costumes. Compared to them, my costume looked quite simple!\n\nI also had my own birthday party in Canada. It was held at a bowling center that had lots of arcade games. Besides bowling, we could play various games and collect tickets, which we could later exchange for prizes. My friends gave me many gifts, and I had a great time. One thing I found interesting about birthday parties in Canada was that the birthday child often gave small gifts to the guests as a way of saying thank you for coming. I thought that was a really sweet tradition because, in Korea, it is usually only the birthday person who receives gifts.\n\nAfter I returned to Korea, I did not attend many parties. My family was not really into hosting parties, although we sometimes gathered together during holidays. One memorable event was a Christmas party I had at my house with my university friends. We baked cookies, watched Netflix, took photos, drank some wine, and exchanged gifts. My best friend gave me a pair of winter gloves, which was very thoughtful. It was a simple gathering, but I really enjoyed it.\n\nThe most recent memorable party I attended was during my exchange program in Germany. Just a few days after arriving, I became close to some friends in my dormitory. One of them invited me to a graduation party hosted by her boyfriend’s brother. It was funny because I did not even know the host personally, but I went anyway. At the party, we drank beer, played table tennis, and talked with lots of people. It was my first experience attending a German party, so everything felt new and exciting. Unfortunately, the evening did not end very well because one guy kept flirting with me and following me around even though I tried to avoid him. It made me feel uncomfortable, and I eventually left the party early. Despite that unpleasant experience, I still enjoyed most of the event and remember it as a unique experience during my time in Germany.\n\nOverall, I have attended many different kinds of parties in Canada, Korea, and Germany. Each one was special in its own way, and they gave me the chance to experience different cultures and make great memories.";
+
+
+const travelScript = "So I've been on quite a lot of trips recently, especially when I was an exchange student in Germany.\n\nTo start from the beginning, my first travel experience was actually when I lived in Canada for two years. I wouldn't exactly call it a trip because I was living there, but I did travel a little while I was there. For example, I spent about two weeks in New York when I was living in Canada.\n\nTo be honest, I don't remember much because I was really young. I was about twelve years old. The main things I remember are seeing The Lion King on Broadway and visiting the Statue of Liberty. Other than that, I think I just ate a lot of good food. That's pretty much all I remember.\n\nSince I was actually living in Canada at the time, I'll just skip that part.\n\nAnother trip I remember was when I was in high school. I was really stressed about school. In Korea, when students move into their final year of high school, which we call \"gosam,\" there's a lot of pressure because of the college entrance exams.\n\nBefore I started that year, my parents wanted me to relax and take a break from studying, so we went to Guam. It was a really nice and relaxing place. There wasn't really much to do, but I think that's what made it such a good place to unwind and recharge.\n\nWe ate a lot of good food, spent time at the beach, and mostly just relaxed at the hotel. It was a really fun vacation.\n\nAfter I became an adult, I went to Japan with some of my high school friends. We all got accepted into universities in Seoul, so we ended up meeting again there.\n\nFor some context, I'm originally from Gwangju. I lived and studied there until I was nineteen, and then I got into Seoul National University and moved to Seoul. Two of my high school friends also got into universities in Seoul, so we spent a lot of time together after moving there.\n\nThe biggest travel experiences I've had were during my exchange program in Germany. I traveled to more than ten countries, I think.\n\nMy top three were England, Denmark, and the Netherlands.\n\nWhen I was in the UK, I visited London and Edinburgh. Edinburgh was definitely my favorite city because it's one of the places that inspired the Harry Potter series, and I'm a huge Harry Potter fan.\n\nWhen I got there, the whole city looked like Hogwarts to me. I absolutely loved the architecture and the atmosphere.\n\nI also went up Calton Hill. It's not a very high hill, but from the top you can see the whole city. The view was so beautiful. I remember thinking that if I brought someone there, they'd probably fall in love. I don't know why, but it just felt really romantic.\n\nI also really love chocolate, and the chocolate I bought there was amazing. I'm not even sure if it was a British brand, but it was so good.\n\nAnother thing I remember is that my friend and I stayed at an Airbnb, and our host was incredibly kind. We only rented a room, but she basically let us use the whole house because she was away on a trip herself.\n\nShe also recommended a lot of great restaurants and places to visit in Edinburgh.\n\nWe were lucky in a lot of ways. We happened to visit right after the festival season ended, so there weren't that many tourists around. Everything just seemed to work out perfectly for us.\n\nThat's probably one of the reasons why I remember the trip so fondly.\n\nMy second favorite country was Denmark.\n\nI think part of the reason is that I'm studying visual design. Denmark felt incredibly well-designed. I felt like the whole city had a really consistent visual style.\n\nThe signs were clear and easy to notice, and the colors throughout the city seemed very thoughtfully coordinated.\n\nThe buildings were also really charming and colorful. They looked like something out of a fairy tale.\n\nThe statues were beautiful too.\n\nAnd honestly, everyone there was really good-looking.\n\nI didn't know it before I arrived, but it happened to be Fashion Week while I was there. There were fashion events all over the city, and there were models and people from the fashion industry everywhere.\n\nVisually, it was such an impressive experience.\n\nI also bought quite a lot of things while I was there.\n\nThe food wasn't bad, but it wasn't particularly memorable either. Since I'm not really a foodie, food isn't usually the most important part of a trip for me anyway.\n\nWhat I really enjoyed was the overall visual experience.\n\nMy third favorite country was the Netherlands.\n\nI visited Amsterdam and The Hague, and I had a friend there who showed me around.\n\nThe weather was perfect—not too warm and not too cold.\n\nWe visited a lot of bookstores and shops that sold vintage interior design objects, and I really enjoyed that.\n\nIn Amsterdam, I also visited some art museums. One of them introduced me to a designer whose work I instantly fell in love with, and I ended up buying a book of his work.\n\nEven though I didn't stay very long, it's still one of my favorite travel memories because my friend knew exactly what I liked and took me to places that matched my interests.\n\nNow that I think about it, visual experiences seem to be one of the most important things for me when I travel.\n\nBesides those countries, I also visited France, Belgium, Italy, Greece, Australia, and Hungary.\n\nItaly was especially memorable because the food was incredible, and I really loved the sculptures there.\n\nSo yeah, those were probably my top three countries from my time as an exchange student, and some of my favorite travel experiences overall.";
+
+
+const storeScript = "I went to Myeongdong to spend the day with my boyfriend. We were walking through the streets when we found this pretty jewelry store. It looked kind of stylish, so we went right in. As we expected, there were a lot of pretty and stylish things. It was actually a really big store, about four floors.\n\nWhile looking around all the floors, I found a lot of items that matched my style and that I liked. Also, many of the items were just the right size for me, but sadly, most of them were in women's sizes, so my boyfriend couldn't find what he really wanted.\n\nThen we came across a section with knitted string jewelry. The items there were all adjustable, so fortunately, we found one that my boyfriend could wear. We ended up buying matching bracelets together. Also, my boyfriend bought a mushroom-shaped stone key ring. It was really cute.\n\nAt first, I was kind of feeling bad because my boyfriend reacted really positively and looked for items that would look good on me, but I couldn't really find his size or anything that he could wear. But in the last section, I finally found something for him: the bracelets. So in the end, it turned out to be a really nice shopping experience for both of us.";
+
+
+const businessScript = "One of my coworkers left the company today, and I was a little sad. We were really busy because of work, so we didn't really get to say a proper goodbye. We were actually going to have lunch together before he left, but both of us were too busy, so we couldn't. I wanted to buy him a cup of coffee to thank him for everything, but I didn't get the chance. It wasn't the goodbye I wanted, so I still feel a little bad about it.\n\nHe was one of my favorite coworkers. He's around my age, so it was easy to talk to him. He's very talkative, but he knows personal boundaries and has good manners. He also has a great sense of humor, so everyone enjoyed talking with him. Sometimes he was strict about work, but whenever I asked him for help, he was always willing to help. That's why I really appreciated him.\n\nHe worked in the HR department. Whenever I needed to reserve equipment or arrange something for a company event, he always helped me. I had to make reservations for equipment, and he helped me a lot with that part. He arranged everything for me, so I could focus on my own work. I really appreciated his support because it made my job much easier.\n\nOne of my coworkers is someone I really respect. She's very considerate and always listens carefully to other people's opinions. She's also flexible, so she's easy to work with. I've learned a lot from her about how to communicate with people and build good relationships. Another coworker is in the purchasing department. She's very honest, and you can usually tell what she's thinking just by looking at her face. She doesn't have any bad intentions, so everyone likes her. She always has a smile on her face and is willing to help anyone who asks.\n\nAnother coworker is really good at negotiating. When the price of plastic suddenly went up because of international issues, our company had a difficult time. Even the coated labels got really expensive, so we couldn't afford them. However, she found a new supplier that offered a reasonable price. Thanks to her, we were able to continue production without major problems. Everyone says she saved the company.\n\nI work for a company that develops vaccines and medicines for animals. We mainly develop products for livestock and pets. We also work with other companies through consignment production. Since the domestic market is relatively small, exports are essential for our business.\n\nI work in the R&D department. I enjoy my job because I prefer project-based work to routine work. I think there are two main working styles in a company. One is routine work, where you do similar tasks every day. The other is project-based work, where you set a clear goal and work toward it. After the project ends, you can clearly see the results. Once one project is finished, another one begins, so my work is always changing. Even though it can be challenging, I enjoy the process.\n\nThe current project I'm working on is about developing a vaccine for pig diarrhea. Our goal is to get approval this year. We believe the product is very safe and has good efficacy, so we're optimistic about the approval process. However, the regulations keep changing, so we have to adjust our work continuously. Fortunately, our product is in a good position, so I'm excited to see how things develop.";
+
+
+const bridalShowerScript = "One of my closest university friends got married last December. We are a group of six friends, and we have known each other for about ten years, so her wedding felt really special to all of us. Before the wedding, we decided to throw a surprise bridal shower for her in September.\n\nWe reserved a hotel room and kept everything a secret from her. To pull off the surprise, we even pretended that we were all on vacation or busy with other plans. Before she arrived, we decorated the room with balloons, ordered her favorite food, prepared a cake, and one of my friends brought wine.\n\nWhen she finally walked into the room, we turned on the music, burst into cheers, and danced together. She looked completely shocked, and that made the surprise even more fun. We also gave her a white dress to put her in the spotlight because she was the bride-to-be. Later, we called her fiancé and talked a lot about marriage, like why she decided to get married and how much she loved him. We also joked about when the rest of us would get married.\n\nSince she was the first one in our group to get married, I had mixed feelings. I was really happy for her, but at the same time I felt a little sad because it felt like she was starting a new chapter of her life. It was a bittersweet moment, but overall, it brought us even closer and gave us a memory I will never forget.";
+
+const cautionBank = [
+  {
+    "category": "Grammar",
+    "title": "be동사 빠뜨리지 않기",
+    "summary": "의미 중심 단어는 잘 말하지만, 문장을 자연스럽게 이어주는 be동사가 자주 빠집니다. 말하기 전에 주어 다음에 is / are / was / were가 필요한지 확인하세요.",
+    "checkpoints": [
+      "She considerate → She is considerate.",
+      "We developing vaccines → We are developing vaccines.",
+      "He positive → He is positive.",
+      "The regulations changing → The regulations are changing."
+    ],
+    "quickFix": [
+      "성격/상태 설명: 주어 + be + 형용사",
+      "진행 중인 일: 주어 + be + -ing",
+      "수동 표현: be + p.p."
+    ],
+    "tags": ["is/are", "was/were", "be + -ing"]
+  },
+  {
+    "category": "Pronunciation",
+    "title": "발음 체크: -ed / called / learn / -tly",
+    "summary": "정확한 단어를 알고 있어도 발음이 흐려지면 전달력이 떨어질 수 있습니다. 특히 과거형 -ed, called, learn, -tly로 끝나는 단어를 천천히 또렷하게 말해보세요.",
+    "checkpoints": [
+      "called: 콜드처럼 한 음절로 짧게. call-ed처럼 끊지 않기.",
+      "helped / worked / talked: 끝소리를 너무 크게 붙이지 말고 가볍게 처리하기.",
+      "learn: run과 헷갈리지 않게 r + er 소리 의식하기.",
+      "recently / exactly / fortunately: -tly 부분을 뭉개지 말고 리듬 살리기."
+    ],
+    "quickFix": [
+      "문장 연습: I called him yesterday.",
+      "문장 연습: I learned a lot from her.",
+      "문장 연습: Fortunately, it worked out well."
+    ],
+    "tags": ["-ed", "called", "learn", "-tly"]
+  },
+  {
+    "category": "Content",
+    "title": "감정 말하기",
+    "summary": "사실만 나열하면 이야기가 건조해집니다. 사건 뒤에 내가 느낀 감정을 한 문장 붙이면 훨씬 자연스럽고 깊이 있게 들립니다.",
+    "checkpoints": [
+      "I was so sad because today was his last day.",
+      "I felt bad because I couldn't thank him properly.",
+      "I was relieved when we finally found a solution.",
+      "I'm excited to see how the project develops."
+    ],
+    "quickFix": [
+      "사건 → 감정 → 이유 순서로 말하기",
+      "sad / relieved / excited / grateful / worried를 적극적으로 활용하기",
+      "It wasn't enough. 같은 짧은 감정 문장도 좋음"
+    ],
+    "tags": ["emotion", "feeling", "depth"]
+  },
+  {
+    "category": "Structure",
+    "title": "구조화하기: 물어본 사람은 뭐가 궁금할까?",
+    "summary": "상대가 처음 듣는다고 생각하고, 배경 없이 세부정보부터 말하지 않기. 먼저 한 줄로 주제를 잡고, 그다음 이유와 예시를 붙이세요.",
+    "checkpoints": [
+      "현재 프로젝트 설명: The current project I'm working on is about...",
+      "회사 설명: We develop vaccines and medicines for animals.",
+      "업무 스타일 설명: There are two main working styles in a company.",
+      "상대가 궁금할 것: What is it? Why does it matter? How did I feel?"
+    ],
+    "quickFix": [
+      "1문장 요약 → 배경 → 구체적 예시 → 감정/의미",
+      "전문적인 내용일수록 쉬운 정의부터 시작하기",
+      "갑자기 approval, regulation 같은 단어로 시작하지 않기"
+    ],
+    "tags": ["intro first", "listener", "context"]
+  },
+  {
+    "category": "Fluency",
+    "title": "so / really / very 활용하기",
+    "summary": "완벽한 단어를 찾느라 멈추기보다, so / really / very로 감정과 강도를 먼저 자연스럽게 표현하세요. 단, 같은 단어만 반복하지 않도록 조절합니다.",
+    "checkpoints": [
+      "He is so nice.",
+      "She is really good at negotiating.",
+      "It was very safe and had good efficacy.",
+      "The price got really expensive."
+    ],
+    "quickFix": [
+      "so + 형용사: 감정이 실린 말하기",
+      "really + 동사/형용사: 자연스러운 강조",
+      "very는 명확하지만 반복되면 단조로우니 really / quite / pretty와 섞기"
+    ],
+    "tags": ["so", "really", "very"]
+  },
+  {
+    "category": "Fluency",
+    "title": "I guess / probably / maybe로 애매한 설명 부드럽게 하기",
+    "summary": "정확히 확신하기 어려운 내용은 단정하지 말고 완충 표현을 쓰면 자연스럽습니다. 특히 관계, 추측, 기억이 흐릿한 상황에서 유용합니다.",
+    "checkpoints": [
+      "I guess we were pretty close.",
+      "He was probably one of my favorite coworkers.",
+      "Maybe it was because we were around the same age.",
+      "I think our product is in a good position."
+    ],
+    "quickFix": [
+      "I guess: 약간 조심스럽게 내 생각 말하기",
+      "probably: 가능성이 높지만 100%는 아닐 때",
+      "maybe: 여러 가능성 중 하나를 말할 때",
+      "I think: 가장 기본적인 의견 시작 표현"
+    ],
+    "tags": ["I guess", "probably", "maybe", "I think"]
+  }
+];
+
+let currentTopic = "all";
+let searchTerm = "";
+
+const tabsEl = document.getElementById("tabs");
+const contentEl = document.getElementById("content");
+const searchEl = document.getElementById("search");
+const metaEl = document.getElementById("meta");
+const modalBackdrop = document.getElementById("modalBackdrop");
+const modalExpression = document.getElementById("modalExpression");
+const modalMeaning = document.getElementById("modalMeaning");
+const modalExamples = document.getElementById("modalExamples");
+const modalClose = document.getElementById("modalClose");
+
+function escapeHTML(str){
+  return String(str ?? "")
+    .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+}
+
+function normalize(text){ return String(text || "").toLowerCase().trim(); }
+
+function getAllItems(topic){
+  const items = [];
+  topic.sections?.forEach(section => section.items.forEach(item => items.push({...item, group:section.title})));
+  topic.phases?.forEach(phase => phase.items.forEach(item => items.push({...item, group:phase.title})));
+  return items;
+}
+
+function itemMatches(item, groupTitle, topicLabel){
+  if(!searchTerm) return true;
+  const text = normalize([item.expression,item.meaning,(item.examples||[]).join(" "),groupTitle,topicLabel].join(" "));
+  return text.includes(normalize(searchTerm));
+}
+
+function getSelectedTopics(){
+  if(currentTopic === "all") return expressionBank;
+  return expressionBank.filter(topic => topic.id === currentTopic);
+}
+
+function countItems(topics){
+  return topics.reduce((sum, topic) => sum + getAllItems(topic).length, 0);
+}
+
+function isNoticeMode(){ return currentTopic === "notice"; }
+
+function renderNoticeBoard(){
+  contentEl.innerHTML = "";
+  const hero = document.createElement("section");
+  hero.className = "notice-hero";
+  hero.innerHTML = `<h1>! 자주 깜박하는 것들</h1><p>수업 중 반복해서 나온 주의 포인트입니다. 말하기 전에 한 번씩 확인하고, 새 항목은 cautionBank 배열에 계속 추가하면 같은 카테고리 섹션 안에 자동으로 쌓입니다.</p>`;
+  contentEl.appendChild(hero);
+
+  const grouped = cautionBank.reduce((acc, item, idx) => {
+    const key = item.category || "기타";
+    if(!acc[key]) acc[key] = [];
+    acc[key].push({...item, originalIndex: idx});
+    return acc;
+  }, {});
+
+  const board = document.createElement("div");
+  board.className = "notice-board";
+
+  Object.entries(grouped).forEach(([category, items]) => {
+    const section = document.createElement("section");
+    section.className = "notice-category-section";
+
+    const header = document.createElement("div");
+    header.className = "notice-category-header";
+    header.innerHTML = `
+      <h2 class="notice-category-title">${escapeHTML(category)}</h2>
+      <span class="notice-category-count">${items.length}개</span>
+    `;
+
+    const grid = document.createElement("div");
+    grid.className = "notice-grid";
+
+    items.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "notice-card" + (item.originalIndex === 0 ? " core" : "");
+      card.innerHTML = `
+        <div class="notice-kicker">${escapeHTML(item.category)}</div>
+        <div class="notice-title">${escapeHTML(item.title)}</div>
+        <div class="notice-summary">${escapeHTML(item.summary)}</div>
+        <div class="notice-block">
+          <div class="notice-block-title">체크 포인트</div>
+          <ul class="notice-list">${(item.checkpoints || []).map(v => `<li>${escapeHTML(v)}</li>`).join("")}</ul>
+        </div>
+        <div class="notice-block">
+          <div class="notice-block-title">바로 고치는 법</div>
+          <ul class="notice-list">${(item.quickFix || []).map(v => `<li>${escapeHTML(v)}</li>`).join("")}</ul>
+        </div>
+        <div class="notice-pill-row">${(item.tags || []).map(v => `<span class="notice-pill">${escapeHTML(v)}</span>`).join("")}</div>
+      `;
+      grid.appendChild(card);
+    });
+
+    section.appendChild(header);
+    section.appendChild(grid);
+    board.appendChild(section);
+  });
+
+  contentEl.appendChild(board);
+  metaEl.textContent = `${cautionBank.length}개 주의 포인트 · ${Object.keys(grouped).length}개 카테고리`;
+}
+
+function renderTabs(){
+  tabsEl.innerHTML = "";
+  const allBtn = document.createElement("button");
+  allBtn.className = "tab" + (currentTopic === "all" ? " active" : "");
+  allBtn.textContent = "전체";
+  allBtn.onclick = () => { currentTopic = "all"; render(); };
+  tabsEl.appendChild(allBtn);
+
+  expressionBank.forEach(topic => {
+    const btn = document.createElement("button");
+    btn.className = "tab" + (currentTopic === topic.id ? " active" : "");
+    btn.textContent = topic.label;
+    btn.onclick = () => { currentTopic = topic.id; render(); };
+    tabsEl.appendChild(btn);
+  });
+
+  const noticeBtn = document.createElement("button");
+  noticeBtn.className = "tab tab-alert" + (currentTopic === "notice" ? " active" : "");
+  noticeBtn.textContent = "!";
+  noticeBtn.title = "자주 깜박하는 것들";
+  noticeBtn.onclick = () => { currentTopic = "notice"; searchTerm = ""; searchEl.value = ""; render(); };
+  tabsEl.appendChild(noticeBtn);
+}
+
+function closeOtherCards(currentCard){
+  document.querySelectorAll(".card.touch-open").forEach(card => {
+    if(card !== currentCard) card.classList.remove("touch-open");
+  });
+}
+
+function openModal(item){
+  modalExpression.textContent = item.expression;
+  modalMeaning.textContent = item.meaning;
+  modalExamples.innerHTML = "";
+  (item.examples || []).slice(0,5).forEach(ex => {
+    const li = document.createElement("li");
+    li.textContent = ex;
+    modalExamples.appendChild(li);
+  });
+  modalBackdrop.classList.add("open");
+}
+
+function closeModal(){ modalBackdrop.classList.remove("open"); }
+modalClose.onclick = closeModal;
+modalBackdrop.addEventListener("click", e => { if(e.target === modalBackdrop) closeModal(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeModal(); });
+
+function createCard(item, topicLabel){
+  const card = document.createElement("article");
+  card.className = "card";
+  card.tabIndex = 0;
+
+  const previewExample = (item.examples || [])[0] || "";
+
+  card.innerHTML = `
+    <div class="expression">${escapeHTML(item.expression)}</div>
+    <span class="topic-label">${escapeHTML(topicLabel)}</span>
+    <div class="detail">
+      <div class="meaning">${escapeHTML(item.meaning)}</div>
+      <div class="example">${escapeHTML(previewExample)}</div>
+    </div>
+  `;
+
+  card.addEventListener("click", () => {
+    closeOtherCards(card);
+    card.classList.toggle("touch-open");
+  });
+
+  card.addEventListener("keydown", e => {
+    if(e.key === "Enter" || e.key === " "){
+      e.preventDefault();
+      closeOtherCards(card);
+      card.classList.toggle("touch-open");
+    }
+  });
+
+  return card;
+}
+
+function renderSection(title, items, topicLabel, className="section"){
+  if(items.length === 0) return null;
+  const sectionEl = document.createElement("section");
+  sectionEl.className = className;
+
+  const titleEl = document.createElement("h2");
+  titleEl.className = className === "flow-block" ? "flow-header" : "section-title";
+  titleEl.textContent = title;
+
+  const gridEl = document.createElement("div");
+  gridEl.className = "grid";
+  items.forEach(item => gridEl.appendChild(createCard(item, topicLabel)));
+
+  sectionEl.appendChild(titleEl);
+  sectionEl.appendChild(gridEl);
+  return sectionEl;
+}
+
+function highlightScript(script, topic){
+  const items = getAllItems(topic);
+  const patternMap = [];
+
+  items.forEach((item, idx) => {
+    const patterns = item.patterns && item.patterns.length ? item.patterns : [item.expression];
+    patterns.forEach(pattern => {
+      patternMap.push({pattern, itemIndex: idx, item});
+    });
+  });
+
+  patternMap.sort((a,b) => b.pattern.length - a.pattern.length);
+
+  let escapedScript = escapeHTML(script);
+  patternMap.forEach(({
+    pattern, itemIndex
+  }) => {
+    if(!pattern) return;
+    const escapedPattern = escapeHTML(pattern);
+    const re = new RegExp(escapedPattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+    escapedScript = escapedScript.replace(re, match => {
+      if(match.includes("data-item")) return match;
+      return `<span class="hl" data-item="${itemIndex}">${match}</span>`;
+    });
+  });
+
+  return escapedScript;
+}
+
+function renderScript(topic){
+  if(topic.id !== "party" && topic.id !== "travel" && topic.id !== "store" && topic.id !== "business") return null;
+
+  const scriptEl = document.createElement("section");
+  scriptEl.className = "script-block";
+
+  const title = document.createElement("h2");
+  title.className = "script-title";
+  title.textContent = "실전 스크립트";
+
+  const card = document.createElement("div");
+  card.className = "script-card";
+
+  const text = document.createElement("div");
+  text.className = "script-text";
+
+  if(topic.id === "party"){
+    text.innerHTML = `<strong>기존 파티 스크립트</strong>\n\n${highlightScript(partyScript, topic)}\n\n<strong>브라이덜 샤워 스크립트</strong>\n\n${highlightScript(bridalShowerScript, topic)}`;
+  } else if(topic.id === "travel"){
+    text.innerHTML = `<strong>여행 스크립트</strong>\n\n${highlightScript(travelScript, topic)}`;
+  } else if(topic.id === "store"){
+    text.innerHTML = `<strong>스토어 / 쇼핑 스크립트</strong>\n\n${highlightScript(storeScript, topic)}`;
+  } else if(topic.id === "business"){
+    text.innerHTML = `<strong>비즈니스 / 회사 생활 스크립트</strong>\n\n${highlightScript(businessScript, topic)}`;
+  }
+
+  const allItems = getAllItems(topic);
+  text.querySelectorAll(".hl").forEach(span => {
+    span.addEventListener("click", e => {
+      e.stopPropagation();
+      const idx = Number(span.dataset.item);
+      openModal(allItems[idx]);
+    });
+  });
+
+  card.appendChild(text);
+  scriptEl.appendChild(title);
+  scriptEl.appendChild(card);
+  return scriptEl;
+}
+
+function render(){
+  renderTabs();
+  if(isNoticeMode()){
+    renderNoticeBoard();
+    return;
+  }
+  contentEl.innerHTML = "";
+
+  const selectedTopics = getSelectedTopics();
+  let visibleCount = 0;
+
+  selectedTopics.forEach(topic => {
+    topic.sections?.forEach(section => {
+      const items = section.items.filter(item => itemMatches(item, section.title, topic.label));
+      if(items.length === 0) return;
+      visibleCount += items.length;
+      const title = currentTopic === "all" ? `${topic.label} · ${section.title}` : section.title;
+      contentEl.appendChild(renderSection(title, items, topic.label));
+    });
+
+    if(topic.phases?.length){
+      const phaseWrapper = document.createElement("section");
+      phaseWrapper.className = "flow-block";
+      const header = document.createElement("h2");
+      header.className = "flow-header";
+      header.textContent = currentTopic === "all" ? `${topic.label} · 시간대별 표현` : "시간대별 표현";
+      phaseWrapper.appendChild(header);
+
+      let hasPhase = false;
+      topic.phases.forEach(phase => {
+        const items = phase.items.filter(item => itemMatches(item, phase.title, topic.label));
+        if(items.length === 0) return;
+        hasPhase = true;
+        visibleCount += items.length;
+
+        const phaseEl = document.createElement("div");
+        phaseEl.className = "phase";
+
+        const phaseTitle = document.createElement("h3");
+        phaseTitle.className = "phase-title";
+        phaseTitle.textContent = phase.title;
+
+        const gridEl = document.createElement("div");
+        gridEl.className = "grid";
+        items.forEach(item => gridEl.appendChild(createCard(item, topic.label)));
+
+        phaseEl.appendChild(phaseTitle);
+        phaseEl.appendChild(gridEl);
+        phaseWrapper.appendChild(phaseEl);
+      });
+
+      if(hasPhase) contentEl.appendChild(phaseWrapper);
+    }
+
+    if(!searchTerm){
+      const scriptEl = renderScript(topic);
+      if(scriptEl) contentEl.appendChild(scriptEl);
+    }
+  });
+
+  const total = countItems(selectedTopics);
+  metaEl.textContent = searchTerm ? `${visibleCount}개 표현 검색됨` : `${total}개 표현`;
+
+  if(visibleCount === 0 && searchTerm){
+    contentEl.innerHTML = `<div class="empty">검색 결과가 없습니다.</div>`;
+  }
+}
+
+searchEl.addEventListener("input", e => {
+  searchTerm = e.target.value;
+  if(isNoticeMode() && searchTerm) currentTopic = "all";
+  render();
+});
+
+document.addEventListener("click", e => {
+  if(!e.target.closest(".card")){
+    document.querySelectorAll(".card.touch-open").forEach(card => card.classList.remove("touch-open"));
+  }
+});
+
+render();
+</script>
+</body>
+</html>
